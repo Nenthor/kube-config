@@ -1,9 +1,0 @@
-apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization
-
-resources:
-  - networkpolicy.yaml
-  - postgres-superuser-credentials.yaml
-  - app-db-secrets.yaml
-  - cluster.yaml
-  - app-databases.yaml

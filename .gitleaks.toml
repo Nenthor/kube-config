@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Bitnami SealedSecret ciphertext (encrypted, safe to commit)"
+regexTarget = "secret"
+regexes = ['''^Ag[A-Za-z0-9+/]{200,}={0,2}$''']
