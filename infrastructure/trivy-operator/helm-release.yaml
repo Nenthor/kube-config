@@ -2,13 +2,14 @@ apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
   name: trivy-operator
+  namespace: flux-system
 spec:
   interval: 6h
   url: oci://dhi.io/trivy-operator-chart
   ref:
     tag: 0.38.1
   secretRef:
-    name: dhi-registry
+    name: registry-credentials
   layerSelector:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
@@ -17,12 +18,14 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: trivy-operator
+  namespace: trivy-operator
 spec:
   interval: 1h
   releaseName: trivy-operator
   chartRef:
     kind: OCIRepository
     name: trivy-operator
+    namespace: flux-system
   install:
     crds: CreateReplace
   upgrade:

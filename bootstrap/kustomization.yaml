@@ -4,5 +4,6 @@ kind: Kustomization
 resources:
   - flux-operator.yaml
   - flux-instance.yaml
+  - registry-credentials.sops.yaml
   - infrastructure.yaml
   - apps.yaml

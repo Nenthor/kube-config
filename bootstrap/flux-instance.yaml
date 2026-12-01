@@ -27,3 +27,15 @@ spec:
     url: https://github.com/Nenthor/kube-config.git
     ref: refs/heads/nix-kube
     path: bootstrap
+  kustomize:
+    patches:
+      - target:
+          kind: Kustomization
+          name: flux-system
+        patch: |
+          - op: add
+            path: /spec/decryption
+            value:
+              provider: sops
+              secretRef:
+                name: sops-age
