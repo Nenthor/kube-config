@@ -53,10 +53,36 @@ spec:
         cpu: 500m
         memory: 512Mi
 
+    trivyOperator:
+      # VEX data from vex-cache.yaml
+      scanJobCustomVolumes:
+        - name: trivy-cache
+          emptyDir: {}
+        - name: trivy-vex
+          persistentVolumeClaim:
+            claimName: data-trivy-server-0
+        - name: trivy-vex-config
+          configMap:
+            name: trivy-vex-config
+      scanJobCustomVolumesMount:
+        - name: trivy-cache
+          mountPath: /trivy-cache
+        - name: trivy-vex
+          mountPath: /trivy-cache/vex
+          subPath: vex
+          readOnly: true
+        - name: trivy-vex-config
+          mountPath: /home/nonroot/.trivy/vex
+          readOnly: true
+
     trivy:
-      # workaround for https://github.com/aquasecurity/trivy-operator/issues/3022
+      imageScanCacheDir: /trivy-cache
       configFile:
         vulnerability:
+          vex:
+            - repo
+          skip-vex-repo-update: true # updated by vex-cache.yaml
+          # workaround for https://github.com/aquasecurity/trivy-operator/issues/3022
           severity-source:
             - nvd
             - redhat

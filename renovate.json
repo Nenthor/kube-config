@@ -24,6 +24,11 @@
     "managerFilePatterns": ["/\\.ya?ml$/"]
   },
 
+  "kubernetes": {
+    "description": "Scan the Trivy VEX CronJob",
+    "managerFilePatterns": ["/vex-cache\\.yaml$/"]
+  },
+
   "helm-values": {
     "description": "Scan values.yaml files",
     "managerFilePatterns": ["/(^|/)values-.+\\.ya?ml$/"]

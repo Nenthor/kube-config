@@ -1,0 +1,55 @@
+# https://trivy.dev/docs/latest/guide/supply-chain/vex/repo/
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: trivy-vex-config
+  namespace: trivy-operator
+data:
+  repository.yaml: |
+    repositories:
+      - name: dhi
+        url: https://github.com/docker-hardened-images/advisories
+        enabled: true
+---
+# update VEX database
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: trivy-vex-update
+  namespace: trivy-operator
+spec:
+  schedule: '0 3 * * *'
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          automountServiceAccountToken: false
+          containers:
+            - name: update
+              image: dhi.io/trivy:0.74.0-debian13-compat@sha256:9647d75a4c276d509316f3ff1fcf6b6fc7f0c1a121a8f8145189b1c54c2766fb
+              args: [vex, repo, download, --cache-dir, /cache]
+              securityContext:
+                runAsNonRoot: true
+                runAsUser: 65532
+                readOnlyRootFilesystem: true
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - name: config
+                  mountPath: /home/nonroot/.trivy/vex
+                - name: cache
+                  mountPath: /cache
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: config
+              configMap:
+                name: trivy-vex-config
+            - name: cache
+              persistentVolumeClaim:
+                claimName: data-trivy-server-0
+            - name: tmp
+              emptyDir: {}
