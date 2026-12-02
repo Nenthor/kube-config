@@ -36,6 +36,9 @@ spec:
       builtInTrivyServer: true
       scanJobsConcurrentLimit: 3
 
+      privateRegistryScanSecretsNames:
+        flux-system: registry-credentials
+
       # enable metrics
       metricsVulnIdEnabled: true
       metricsExposedSecretInfo: true
