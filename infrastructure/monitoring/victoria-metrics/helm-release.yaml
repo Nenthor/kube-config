@@ -77,3 +77,7 @@ spec:
               scrape_interval: 1m
               static_configs:
                 - targets: ['trivy-operator-trivy-operator-chart.trivy-operator:8080']
+              metric_relabel_configs:
+                - source_labels: [__name__]
+                  action: keep
+                  regex: trivy_.*
