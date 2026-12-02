@@ -43,7 +43,6 @@ spec:
         repository: victoriametrics/victoria-metrics
         tag: 'v1.157.0-scratch@sha256:959e4c1c8551bd689f26c0f949e206c7869b0a768e470a2f5051ec1b96fdb1a6'
       persistentVolume:
-        storageClassName: 'local-path-stable'
         size: 10Gi # not enforced
       http:
         - name: http
