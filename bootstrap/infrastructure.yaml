@@ -7,6 +7,7 @@ metadata:
 spec:
   wait: true
   inputs:
+    - name: local-path-provisioner
     - name: monitoring
     - name: trivy-operator
   resources:

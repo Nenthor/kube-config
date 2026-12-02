@@ -1,0 +1,90 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: local-path-provisioner
+  namespace: flux-system
+spec:
+  interval: 6h
+  url: oci://ghcr.io/rancher/local-path-provisioner/charts/local-path-provisioner
+  ref:
+    tag: 0.0.37
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: local-path-provisioner
+  namespace: local-path-provisioner
+spec:
+  interval: 1h
+  releaseName: local-path-provisioner
+  chartRef:
+    kind: OCIRepository
+    name: local-path-provisioner
+    namespace: flux-system
+  # https://github.com/rancher/local-path-provisioner/blob/master/deploy/chart/local-path-provisioner/values.yaml
+  values:
+    image:
+      repository: dhi.io/local-path-provisioner
+      tag: 0.0.37
+
+    helperImage:
+      repository: dhi.io/busybox
+      tag: 1.37.0-dev
+
+    securityContext:
+      allowPrivilegeEscalation: false
+      seccompProfile:
+        type: RuntimeDefault
+      capabilities:
+        drop: ['ALL']
+      runAsUser: 65532
+      runAsGroup: 65532
+      readOnlyRootFilesystem: true
+      runAsNonRoot: true
+
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        cpu: 100m
+        memory: 128Mi
+
+    helperPod:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 500m
+          memory: 128Mi
+
+    nodePathMap: [] # set per storage class
+    storageClassConfigs:
+      local-path-stable:
+        storageClass:
+          create: true
+          defaultClass: true
+          defaultVolumeType: hostPath
+          reclaimPolicy: Retain
+          volumeBindingMode: WaitForFirstConsumer
+          pathPattern: '{{ .PVC.Namespace }}/{{ .PVC.Name }}/'
+        nodePathMap:
+          - node: DEFAULT_PATH_FOR_NON_LISTED_NODES
+            paths:
+              - /mnt/storage/stable
+      local-path-cache:
+        storageClass:
+          create: true
+          defaultClass: false
+          defaultVolumeType: hostPath
+          reclaimPolicy: Delete
+          volumeBindingMode: WaitForFirstConsumer
+          pathPattern: '{{ .PVC.Namespace }}/{{ .PVC.Name }}/'
+        nodePathMap:
+          - node: DEFAULT_PATH_FOR_NON_LISTED_NODES
+            paths:
+              - /mnt/storage/cache

@@ -5,6 +5,5 @@ resources:
   - flux-operator.yaml
   - flux-instance.yaml
   - registry-credentials.sops.yaml
-  - storage-class.yaml
   - infrastructure.yaml
   - apps.yaml
