@@ -54,6 +54,7 @@ spec:
         memory: 512Mi
 
     trivy:
+      severity: LOW,MEDIUM,HIGH,CRITICAL # without UNKNOWN
       storageClassName: local-path
       storageSize: 5Gi
       skipFiles: /etc/ssl/private/ssl-cert-snakeoil.key # Debian ssl-cert placeholder key
