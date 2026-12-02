@@ -37,6 +37,16 @@
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[A-Z_]+=\"(?<currentValue>[^\"]+)\""
       ]
+    },
+    {
+      "description": "Flux controller images",
+      "customType": "regex",
+      "managerFilePatterns": ["/^bootstrap/flux-instance\\.yaml$/"],
+      "matchStrings": [
+        "value: (?<depName>dhi\\.io/[^:]+):(?<currentValue>[^@\\s]+)(@(?<currentDigest>\\S+))?"
+      ],
+      "datasourceTemplate": "docker",
+      "autoReplaceStringTemplate": "value: {{{depName}}}:{{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}"
     }
   ],
 
@@ -69,9 +79,10 @@
       "automerge": true
     },
     {
-      "description": "Flux Operator: review minor and major updates, it manages the whole cluster.",
-      "matchPackageNames": ["/flux-operator/"],
+      "description": "Flux: update minor and major versions together, after manual review.",
+      "matchPackageNames": ["/flux-operator/", "/fluxcd-/"],
       "matchUpdateTypes": ["minor", "major"],
+      "groupName": "flux",
       "automerge": false
     }
   ]

@@ -10,8 +10,9 @@ metadata:
     fluxcd.controlplane.io/reconcileTimeout: '5m'
 spec:
   distribution:
-    version: '2.x'
+    version: '2.10.x'
     registry: ghcr.io/fluxcd
+    imagePullSecret: registry-credentials
   components:
     - source-controller
     - kustomize-controller
@@ -39,3 +40,39 @@ spec:
               provider: sops
               secretRef:
                 name: sops-age
+      # DHI images
+      - target:
+          kind: Deployment
+          name: source-controller
+        patch: |
+          - op: replace
+            path: /spec/template/spec/containers/0/image
+            value: dhi.io/fluxcd-source-controller:1.10.2
+      - target:
+          kind: Deployment
+          name: kustomize-controller
+        patch: |
+          - op: replace
+            path: /spec/template/spec/containers/0/image
+            value: dhi.io/fluxcd-kustomize-controller:1.10.2
+      - target:
+          kind: Deployment
+          name: helm-controller
+        patch: |
+          - op: replace
+            path: /spec/template/spec/containers/0/image
+            value: dhi.io/fluxcd-helm-controller:1.7.2
+      - target:
+          kind: Deployment
+          name: notification-controller
+        patch: |
+          - op: replace
+            path: /spec/template/spec/containers/0/image
+            value: dhi.io/fluxcd-notification-controller:1.10.1
+      # DHI nonroot user
+      - target:
+          kind: Deployment
+        patch: |
+          - op: add
+            path: /spec/template/spec/containers/0/securityContext/runAsUser
+            value: 65532

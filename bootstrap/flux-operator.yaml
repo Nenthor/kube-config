@@ -25,3 +25,11 @@ spec:
   chartRef:
     kind: OCIRepository
     name: flux-operator
+  values:
+    image:
+      repository: dhi.io/flux-operator
+      tag: 0.64.0
+      pullSecrets:
+        - name: registry-credentials
+    podSecurityContext:
+      runAsUser: 65532
