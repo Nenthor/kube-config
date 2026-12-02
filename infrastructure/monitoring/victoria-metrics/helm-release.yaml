@@ -1,0 +1,79 @@
+# docs: https://docs.victoriametrics.com/helm/victoria-metrics-single/
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: victoria-metrics-single
+  namespace: flux-system
+spec:
+  interval: 6h
+  url: oci://ghcr.io/victoriametrics/helm-charts/victoria-metrics-single
+  ref:
+    tag: 0.52.0
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: victoria-metrics-single
+  namespace: monitoring
+spec:
+  interval: 1h
+  releaseName: victoria-metrics-single
+  chartRef:
+    kind: OCIRepository
+    name: victoria-metrics-single
+    namespace: flux-system
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
+  # https://github.com/VictoriaMetrics/helm-charts/blob/master/charts/victoria-metrics-single/values.yaml
+  values:
+    useLegacyNaming: false
+
+    # TODO: add network policy
+    networkPolicy:
+      enabled: false
+
+    server:
+      mode: deployment
+      image:
+        repository: victoriametrics/victoria-metrics
+        tag: 'v1.157.0-scratch@sha256:959e4c1c8551bd689f26c0f949e206c7869b0a768e470a2f5051ec1b96fdb1a6'
+      persistentVolume:
+        storageClassName: 'local-path-stable'
+        size: 10Gi # not enforced
+      http:
+        - name: http
+          value: :8428
+          primary: true
+      # TODO: enable traefik ingress
+      ingress:
+        enabled: false
+      scrape:
+        enabled: true
+        config:
+          global:
+            scrape_interval: 15s
+          scrape_configs:
+            # cpu and memory per container
+            - job_name: kubernetes-nodes-resource
+              scrape_interval: 5s
+              scheme: https
+              metrics_path: /metrics/resource
+              tls_config:
+                ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+              bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+              kubernetes_sd_configs:
+                - role: node
+              metric_relabel_configs:
+                - source_labels: [__name__]
+                  action: keep
+                  regex: container_cpu_usage_seconds_total|container_memory_working_set_bytes
+            # CVEs and other findings from trivy
+            - job_name: trivy-operator
+              scrape_interval: 1m
+              static_configs:
+                - targets: ['trivy-operator.trivy-operator:8080']

@@ -7,6 +7,7 @@ metadata:
 spec:
   wait: true
   inputs:
+    - name: monitoring
     - name: trivy-operator
   resources:
     - apiVersion: kustomize.toolkit.fluxcd.io/v1
