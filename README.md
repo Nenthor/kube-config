@@ -51,6 +51,12 @@ kubectl port-forward -n cnpg-database svc/postgres-rw 5432:5432
 kubectl port-forward -n monitoring svc/prometheus-operated 9090:9090
 ```
 
+**Port forward Grafana to your local machine:**
+
+```sh
+kubectl -n monitoring port-forward svc/grafana 3000:80
+```
+
 **Get latest version of a helm chart:**
 
 ```sh

@@ -4,4 +4,4 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - victoria-metrics
-  - helm-release.yaml
+  - grafana

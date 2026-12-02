@@ -76,4 +76,4 @@ spec:
             - job_name: trivy-operator
               scrape_interval: 1m
               static_configs:
-                - targets: ['trivy-operator.trivy-operator:8080']
+                - targets: ['trivy-operator-trivy-operator-chart.trivy-operator:8080']
