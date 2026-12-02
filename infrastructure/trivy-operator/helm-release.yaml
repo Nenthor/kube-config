@@ -54,7 +54,37 @@ spec:
         memory: 512Mi
 
     trivy:
-      severity: LOW,MEDIUM,HIGH,CRITICAL # without UNKNOWN
+      # workaround for https://github.com/aquasecurity/trivy-operator/issues/3022
+      configFile:
+        vulnerability:
+          severity-source:
+            - nvd
+            - redhat
+            - redhat-oval
+            - debian
+            - ubuntu
+            - alpine
+            - amazon
+            - oracle-oval
+            - suse-cvrf
+            - photon
+            - arch-linux
+            - alma
+            - rocky
+            - cbl-mariner
+            - azure
+            - ruby-advisory-db
+            - php-security-advisories
+            - nodejs-security-wg
+            - ghsa
+            - glad
+            - osv
+            - k8s
+            - wolfi
+            - chainguard
+            - bitnami
+            - govulndb
+            - julia
       storageClassName: local-path
       storageSize: 5Gi
       skipFiles: /etc/ssl/private/ssl-cert-snakeoil.key # Debian ssl-cert placeholder key
