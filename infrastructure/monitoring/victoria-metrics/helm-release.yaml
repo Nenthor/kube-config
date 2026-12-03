@@ -51,6 +51,23 @@ spec:
       # TODO: enable traefik ingress
       ingress:
         enabled: false
+
+      securityContext:
+        enabled: true
+        privileged: false
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: [ALL]
+      podSecurityContext:
+        enabled: true
+        runAsNonRoot: true
+        runAsUser: 10000
+        runAsGroup: 10000
+        fsGroup: 10000
+        seccompProfile:
+          type: RuntimeDefault
+
       scrape:
         enabled: true
         config:
