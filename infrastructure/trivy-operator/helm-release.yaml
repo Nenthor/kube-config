@@ -56,7 +56,14 @@ spec:
         cpu: 500m
         memory: 512Mi
 
+    podSecurityContext:
+      runAsNonRoot: true
+      runAsGroup: 10001
+      runAsUser: 10001
+
     securityContext:
+      runAsUser: 10001
+      runAsGroup: 10001
       seccompProfile:
         type: RuntimeDefault
 
