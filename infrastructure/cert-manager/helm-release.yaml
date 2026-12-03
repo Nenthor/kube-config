@@ -44,22 +44,6 @@ spec:
     networkPolicy:
       enabled: false
 
-    # podSecurityContext:
-    #   runAsNonRoot: true
-    #   seccompProfile:
-    #     type: RuntimeDefault
-
-    # securityContext:
-    #   allowPrivilegeEscalation: false
-    #   seccompProfile:
-    #     type: RuntimeDefault
-    #   capabilities:
-    #     drop: ['ALL']
-    #   runAsUser: 65532
-    #   runAsGroup: 65532
-    #   readOnlyRootFilesystem: true
-    #   runAsNonRoot: true
-
     resources:
       requests:
         cpu: 10m
@@ -67,6 +51,33 @@ spec:
       limits:
         cpu: 100m
         memory: 128Mi
+
+    webhook:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
+
+    cainjector:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          cpu: 100m
+          memory: 128Mi
+
+    startupapicheck:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
 
     prometheus:
       enabled: false
