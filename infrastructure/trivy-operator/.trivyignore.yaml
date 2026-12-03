@@ -1,0 +1,18 @@
+# Trivy ignore file, mounted into every scan job (see helm-release.yaml).
+# Applies to vulnerability and exposed-secret scans. Config audit / RBAC /
+# infra assessments run inside the operator and do NOT read this file.
+# Format: https://trivy.dev/latest/docs/configuration/filtering/#trivyignoreyaml
+#
+# vulnerabilities:
+#   - id: CVE-2024-12345
+#     paths: ["usr/lib/foo"]      # optional
+#     purls: ["pkg:npm/lodash"]   # optional
+#     expired_at: 2027-01-01      # optional
+#     statement: not reachable in our usage
+# secrets:
+#   - id: aws-access-key-id
+#     paths: ["app/testdata/creds.txt"]
+#     statement: dummy test credential
+
+vulnerabilities: []
+secrets: []

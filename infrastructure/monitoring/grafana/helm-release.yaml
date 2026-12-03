@@ -69,15 +69,8 @@ spec:
             options:
               path: /var/lib/grafana/dashboards/default
 
-    defaultCurlOptions: '-sf'
-    dashboards:
-      # custom-dashboard:
-      #   file: dashboards/custom-dashboard.json
-      default:
-        trivy-operator:
-          title: Trivy Operator - Vulnerabilities
-          gnetId: 16337
-          revision: 16
+    dashboardsConfigMaps:
+      default: grafana-dashboards-default
 
     grafana.ini:
       analytics:

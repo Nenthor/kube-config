@@ -4,3 +4,11 @@ kind: Kustomization
 resources:
   - helm-release.yaml
   - admin-secret.sops.yaml
+
+configMapGenerator:
+  - name: grafana-dashboards-default
+    namespace: monitoring
+    files:
+      - dashboards/trivy-vulnerabilities.json
+    options:
+      disableNameSuffixHash: true

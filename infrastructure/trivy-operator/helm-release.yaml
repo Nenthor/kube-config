@@ -67,6 +67,10 @@ spec:
         - name: trivy-vex-config
           configMap:
             name: trivy-vex-config
+        # .trivyignore.yaml via kustomization.yaml configMapGenerator
+        - name: trivy-ignore
+          configMap:
+            name: trivy-ignore
       scanJobCustomVolumesMount:
         - name: trivy-cache
           mountPath: /trivy-cache
@@ -77,10 +81,14 @@ spec:
         - name: trivy-vex-config
           mountPath: /home/nonroot/.trivy/vex
           readOnly: true
+        - name: trivy-ignore
+          mountPath: /etc/trivy-ignore
+          readOnly: true
 
     trivy:
       imageScanCacheDir: /trivy-cache
       configFile:
+        ignorefile: /etc/trivy-ignore/.trivyignore.yaml
         vulnerability:
           vex:
             - repo

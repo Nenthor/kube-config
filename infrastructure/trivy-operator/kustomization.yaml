@@ -5,3 +5,11 @@ resources:
   - namespace.yaml
   - helm-release.yaml
   - vex-cache.yaml
+
+configMapGenerator:
+  - name: trivy-ignore
+    namespace: trivy-operator
+    files:
+      - .trivyignore.yaml
+    options:
+      disableNameSuffixHash: true
