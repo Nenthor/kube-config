@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://json-schema.org/draft-07/schema
+# patch for k3s coreDNS component
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: coredns
+  namespace: kube-system
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+    kustomize.toolkit.fluxcd.io/ssa: Merge
+spec:
+  selector:
+    matchLabels:
+      k8s-app: kube-dns
+  template:
+    spec:
+      containers:
+        - name: coredns # merged by name with the k3s container
+          resources:
+            limits:
+              cpu: 500m
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
