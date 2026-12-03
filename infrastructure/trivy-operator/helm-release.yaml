@@ -142,6 +142,9 @@ spec:
             - bitnami
             - govulndb
             - julia
+      externalRegoPoliciesEnabled: false
+      useBuiltinRegoPolicies: 'true'
+      useEmbeddedRegoPolicies: 'false'
       storageClassName: local-path-cache
       storageSize: 5Gi
       skipFiles: /etc/ssl/private/ssl-cert-snakeoil.key # Debian ssl-cert placeholder key

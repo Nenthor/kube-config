@@ -13,3 +13,10 @@ configMapGenerator:
       - .trivyignore.yaml
     options:
       disableNameSuffixHash: true
+
+  - name: trivy-operator-policies-config
+    namespace: trivy-operator
+    files:
+      - library.trusted-registries.rego=policies/trusted-registries.rego
+    options:
+      disableNameSuffixHash: true
