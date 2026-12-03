@@ -34,6 +34,7 @@ spec:
   # https://github.com/grafana-community/helm-charts/blob/main/charts/grafana/values.yaml
   values:
     fullnameOverride: grafana
+    priorityClassName: 'system-cluster-critical'
     automountServiceAccountToken: false
 
     admin:

@@ -39,6 +39,7 @@ spec:
 
     server:
       mode: deployment
+      priorityClassName: 'system-cluster-critical'
       deployment:
         spec:
           revisionHistoryLimit: 0

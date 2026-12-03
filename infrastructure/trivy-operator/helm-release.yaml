@@ -32,6 +32,8 @@ spec:
     crds: CreateReplace
   # https://github.com/aquasecurity/trivy-operator/blob/main/deploy/helm/values.yaml
   values:
+    priorityClassName: 'cluster-essential'
+
     operator:
       builtInTrivyServer: true
       scanJobsConcurrentLimit: 3
@@ -104,6 +106,8 @@ spec:
           readOnly: true
 
     trivy:
+      priorityClassName: 'cluster-essential'
+
       server:
         # merged with chart defaults (runAsUser/fsGroup 65534, runAsNonRoot)
         podSecurityContext:
