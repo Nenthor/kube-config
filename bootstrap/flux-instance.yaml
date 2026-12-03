@@ -76,3 +76,22 @@ spec:
           - op: add
             path: /spec/template/spec/containers/0/securityContext/runAsUser
             value: 65532
+          - op: add
+            path: /spec/template/spec/containers/0/securityContext/runAsGroup
+            value: 65532
+      - target:
+          kind: ResourceQuota
+          name: critical-pods-flux-system
+        patch: |
+          - op: add
+            path: /spec/hard/requests.cpu
+            value: '1'
+          - op: add
+            path: /spec/hard/requests.memory
+            value: 512Mi
+          - op: add
+            path: /spec/hard/limits.cpu
+            value: '4'
+          - op: add
+            path: /spec/hard/limits.memory
+            value: 4Gi

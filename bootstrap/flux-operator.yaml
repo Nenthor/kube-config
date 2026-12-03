@@ -33,3 +33,4 @@ spec:
         - name: registry-credentials
     podSecurityContext:
       runAsUser: 65532
+      runAsGroup: 65532
