@@ -88,7 +88,7 @@ spec:
             value: '1'
           - op: add
             path: /spec/hard/requests.memory
-            value: 512Mi
+            value: 1Gi
           - op: add
             path: /spec/hard/limits.cpu
             value: '4'
