@@ -7,6 +7,10 @@ metadata:
 spec:
   wait: true
   inputs:
+    - name: cert-manager
+    - name: cert-manager-issuer
+      path: cert-manager/issuer
+      dependsOn: infra-cert-manager
     - name: coredns
     - name: local-path-provisioner
     - name: metrics-server
@@ -19,8 +23,10 @@ spec:
         name: infra-<< inputs.name >>
         namespace: flux-system
       spec:
+        dependsOn:
+          - name: << get inputs "dependsOn" | default "flux-system" >>
         interval: 1h
-        path: infrastructure/<< inputs.name >>
+        path: infrastructure/<< get inputs "path" | default inputs.name >>
         prune: true
         wait: true
         sourceRef:
