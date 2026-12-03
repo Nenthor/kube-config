@@ -47,6 +47,14 @@ spec:
     networkPolicy:
       enabled: false
 
+    resources:
+      requests:
+        cpu: 50m
+        memory: 400Mi
+      limits:
+        cpu: 1000m
+        memory: 512Mi
+
     datasources:
       datasources.yaml:
         apiVersion: 1

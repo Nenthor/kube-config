@@ -39,11 +39,21 @@ spec:
 
     server:
       mode: deployment
+      deployment:
+        spec:
+          revisionHistoryLimit: 0
       image:
-        repository: victoriametrics/victoria-metrics
+        repository: docker.io/victoriametrics/victoria-metrics
         tag: 'v1.157.0-scratch@sha256:959e4c1c8551bd689f26c0f949e206c7869b0a768e470a2f5051ec1b96fdb1a6'
       persistentVolume:
         size: 10Gi # not enforced
+      resources:
+        requests:
+          cpu: 20m
+          memory: 256Mi
+        limits:
+          cpu: 100m
+          memory: 512Mi
       http:
         - name: http
           value: :8428
@@ -62,9 +72,9 @@ spec:
       podSecurityContext:
         enabled: true
         runAsNonRoot: true
-        runAsUser: 10000
-        runAsGroup: 10000
-        fsGroup: 10000
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
         seccompProfile:
           type: RuntimeDefault
 
