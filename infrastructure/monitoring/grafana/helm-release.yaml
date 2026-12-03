@@ -74,18 +74,50 @@ spec:
             folder: ''
             type: file
             disableDeletion: true
+            updateIntervalSeconds: 300
             options:
               path: /var/lib/grafana/dashboards/default
 
     dashboardsConfigMaps:
       default: grafana-dashboards-default
 
+    # https://github.com/grafana/grafana/blob/main/conf/defaults.ini
     grafana.ini:
+      database:
+        high_availability: false # single instance
+        wal: true
       analytics:
+        reporting_enabled: false
         check_for_updates: false
         check_for_plugin_updates: false
-        reporting_enabled: false
+        feedback_links_enabled: false
+      security:
+        content_security_policy: true
+        disable_gravatar: true
+      snapshots:
+        enabled: false
+        external_enabled: false
+      log:
+        mode: console
+        level: warn
       unified_alerting:
         enabled: false
-      security:
-        disable_gravatar: true
+      recording_rules:
+        enabled: false
+      news:
+        news_feed_enabled: false
+      query_history:
+        enabled: false
+      metrics:
+        enabled: false
+      plugins:
+        preinstall_disabled: true
+        plugin_admin_enabled: false
+      support_bundles:
+        enabled: false
+      public_dashboards:
+        enabled: false
+      cloud_migration:
+        enabled: false
+      provisioning:
+        enabled: false
