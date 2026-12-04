@@ -26,7 +26,7 @@ spec:
     namespace: flux-system
   # https://github.com/rancher/local-path-provisioner/blob/master/deploy/chart/local-path-provisioner/values.yaml
   values:
-    priorityClassName: 'system-cluster-critical'
+    priorityClassName: system-cluster-critical
 
     image:
       repository: dhi.io/local-path-provisioner

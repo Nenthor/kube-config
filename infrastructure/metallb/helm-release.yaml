@@ -42,10 +42,6 @@ spec:
         repository: dhi.io/metallb-controller
         tag: 0.16.2
       securityContext:
-        allowPrivilegeEscalation: false
-        capabilities:
-          drop: ['ALL']
-        readOnlyRootFilesystem: true
         runAsNonRoot: true
         runAsUser: 65534
         runAsGroup: 65534
@@ -60,14 +56,8 @@ spec:
         repository: dhi.io/metallb-speaker
         tag: 0.16.2
       securityContext:
-        allowPrivilegeEscalation: false
-        capabilities:
-          drop: ['ALL']
-        readOnlyRootFilesystem: true
-        runAsNonRoot: true
-        runAsUser: 65534
-        runAsGroup: 65534
-        fsGroup: 65534
+        runAsUser: 0 # requires root for L2 ARP
+        runAsGroup: 0
         seccompProfile:
           type: RuntimeDefault
       resources: {}
