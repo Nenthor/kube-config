@@ -37,8 +37,7 @@ spec:
     installCRDs: true
     fullnameOverride: cert-manager
 
-    dns01RecursiveNameserversOnly: true
-    dns01RecursiveNameservers: '10.77.70.1:53'
+    dns01RecursiveNameservers: '1.1.1.1:53,1.0.0.1:53'
 
     # TODO: add network policy
     networkPolicy:
