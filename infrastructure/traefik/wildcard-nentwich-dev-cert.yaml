@@ -5,6 +5,9 @@ metadata:
   namespace: traefik
 spec:
   secretName: wildcard-nentwich-dev-tls
+  privateKey:
+    algorithm: RSA
+    size: 4096
   issuerRef:
     name: letsencrypt-production # Options: letsencrypt-production or letsencrypt-staging
     kind: ClusterIssuer
