@@ -13,6 +13,7 @@ spec:
       dependsOn: infra-cert-manager
     - name: coredns
     - name: local-path-provisioner
+    - name: metallb
     - name: metrics-server
     - name: monitoring
     - name: trivy-operator
