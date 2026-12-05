@@ -27,6 +27,13 @@ spec:
     name: flux-operator
   values:
     priorityClassName: system-cluster-critical
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
     image:
       repository: dhi.io/flux-operator
       tag: 0.64.0
