@@ -31,12 +31,16 @@ spec:
           env:
             - name: X_AUTHELIA_CONFIG
               value: /etc/authelia/configuration.yml
+            - name: X_AUTHELIA_CONFIG_FILTERS
+              value: template
             - name: AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET_FILE
               value: /etc/authelia/secrets/jwt-secret
             - name: AUTHELIA_SESSION_SECRET_FILE
               value: /etc/authelia/secrets/session-secret
             - name: AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE
               value: /etc/authelia/secrets/storage-encryption-key
+            - name: AUTHELIA_IDENTITY_PROVIDERS_OIDC_HMAC_SECRET_FILE
+              value: /etc/authelia/secrets/hmac-secret
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

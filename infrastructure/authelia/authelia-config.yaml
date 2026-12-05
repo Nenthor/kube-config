@@ -3,6 +3,13 @@
 
 theme: auto
 
+server:
+  address: 'tcp://:9091'
+  endpoints:
+    authz:
+      forward-auth: # used by Traefik
+        implementation: 'ForwardAuth'
+
 log:
   level: info
 
@@ -17,22 +24,12 @@ webauthn:
 duo_api:
   disable: true
 
-# TODO: switch to local ntp server that supports NTS
-ntp:
-  address: 'udp://time.cloudflare.com:123'
-
-server:
-  endpoints:
-    authz:
-      forward-auth: # used by Traefik
-        implementation: 'ForwardAuth'
-
 authentication_backend:
   password_change:
     disable: false
   password_reset:
-    disable: false
-  file:
+    disable: true # TODO: enable once SMTP is ready
+  file: # TODO: change to LLDAP
     path: /config/users_database.yaml
     watch: true
     search:
@@ -51,7 +48,7 @@ password_policy:
     require_number: false
     require_special: false
 
-# Access Control Rules
+# Access Control Rules used by forwardAuth middleware
 # policy: 'bypass', 'one_factor', 'two_factor' or 'deny'
 # evaluated top to bottom
 access_control:
@@ -59,12 +56,18 @@ access_control:
   rules:
     - domain: 'auth.nentwich.dev'
       policy: bypass
+    - domain: 'flux.home.nentwich.dev'
+      subject: 'group:admins' # admin only
+      policy: two_factor
+    - domain: 'flux.home.nentwich.dev'
+      policy: deny
     - domain:
         - 'nentwich.dev'
         - '*.nentwich.dev'
       policy: two_factor
 
 session:
+  # TODO: change to redis if HA or staying logged in is required
   name: authelia_session
   same_site: lax
   inactivity: 5m
@@ -78,16 +81,45 @@ session:
 regulation:
   # 'ip' requires Traefik with `externalTrafficPolicy: Local`
   modes:
-    - user
     - ip
   max_retries: 3
   find_time: 2m
   ban_time: 5m
 
 storage:
+  # TODO: switch to postgres if HA is required
   local:
-    path: '/config/db.sqlite3'
+    path: /config/db.sqlite3
 
 notifier:
+  # TODO: switch to SMTP if this gets tedious
   filesystem:
-    filename: '/config/notification.txt'
+    filename: /config/notification.txt
+
+identity_providers:
+  oidc:
+    jwks:
+      - key_id: main
+        algorithm: RS256
+        use: sig
+        # prettier-ignore
+        key: {{ secret "/etc/authelia/secrets/oidc-jwks-key" | mindent 10 "|" | msquote }}
+    # authorization_policies: # TODO: do I need this, what does it do? one factor in local network, otherwise two? or passkey is one_factor otherwise two?
+    lifespans:
+      access_token: 1h
+      authorize_code: 1m
+      refresh_token: 30d # add 'offline_access' scope and 'refresh_token' grant_type
+    # generate client secret with:
+    # nix shell nixpkgs#authelia -c authelia crypto hash generate pbkdf2 --variant sha512
+    clients:
+      # Flux Web UI
+      - client_id: flux
+        client_name: Flux Web UI
+        client_secret: '$pbkdf2-sha512$310000$FcMBiAurDZQ6Ik3PvQ39ng$.RbniYAGcNp6UAodb5RVu96fwZ.actm8W.82QXWo6ur5o9pYG1TfZgZiOlZK1t.oc4JCB30iN0N3wUI0dJCkSg'
+        public: false
+        redirect_uris:
+          - 'https://flux.home.nentwich.dev/oauth2/callback'
+        scopes: ['openid', 'groups', 'email', 'profile', 'offline_access']
+        grant_types:
+          - authorization_code
+          - refresh_token

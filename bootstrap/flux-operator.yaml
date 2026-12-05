@@ -42,3 +42,12 @@ spec:
     podSecurityContext:
       runAsUser: 65532
       runAsGroup: 65532
+    # https://fluxoperator.dev/docs/web-ui/user-management/
+    web:
+      config:
+        authentication:
+          type: Anonymous
+          anonymous:
+            username: flux
+            groups:
+              - flux-admin

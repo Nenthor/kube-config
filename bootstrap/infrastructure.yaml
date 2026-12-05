@@ -14,6 +14,8 @@ spec:
       path: cert-manager/issuer
       dependsOn: infra-cert-manager
     - name: coredns
+    - name: flux-web
+      dependsOn: infra-authelia
     - name: local-path-provisioner
     - name: metallb
     - name: metallb-config
