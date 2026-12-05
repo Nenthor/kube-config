@@ -26,6 +26,7 @@ spec:
     kind: OCIRepository
     name: flux-operator
   values:
+    priorityClassName: system-cluster-critical
     image:
       repository: dhi.io/flux-operator
       tag: 0.64.0
