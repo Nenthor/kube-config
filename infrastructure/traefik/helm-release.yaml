@@ -35,6 +35,15 @@ spec:
   # https://github.com/traefik/traefik-helm-chart/blob/master/EXAMPLES.md
   values:
     priorityClassName: system-cluster-critical
+
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 1000m
+        memory: 256Mi
+
     global:
       checkNewVersion: false
 
