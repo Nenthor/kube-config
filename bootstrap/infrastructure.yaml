@@ -7,6 +7,8 @@ metadata:
 spec:
   wait: true
   inputs:
+    - name: authelia
+      dependsOn: infra-traefik-config
     - name: cert-manager
     - name: cert-manager-issuer
       path: cert-manager/issuer
@@ -20,6 +22,7 @@ spec:
     - name: metrics-server
     - name: monitoring
     - name: traefik
+      dependsOn: infra-cert-manager
     - name: traefik-config
       path: traefik/config
       dependsOn: infra-traefik

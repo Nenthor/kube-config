@@ -62,6 +62,12 @@ spec:
         minVersion: VersionTLS13
         sniStrict: true
 
+    tlsStore:
+      default:
+        certificates:
+          - secretName: wildcard-nentwich-dev-tls
+          - secretName: wildcard-home-nentwich-dev-tls
+
     # Entrypoints
     ports:
       websecure:
@@ -89,6 +95,7 @@ spec:
           middlewares:
             - traefik-compression@kubernetescrd
             - traefik-secure-headers@kubernetescrd
+            - traefik-forward-auth@kubernetescrd
           aliasHeadersStrategy: delete
           # https://doc.traefik.io/traefik/v3.7/migrate/v3/#encoded-characters-configuration-default-values
           encodedCharacters:
@@ -117,6 +124,7 @@ spec:
           single: true
           spec: &serviceSpec
             type: LoadBalancer
+            externalTrafficPolicy: Local
             ipFamilyPolicy: RequireDualStack
           annotations:
             metallb.io/loadBalancerIPs: 10.77.70.100,fd1a:10:77:70::100

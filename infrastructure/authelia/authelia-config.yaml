@@ -1,0 +1,93 @@
+# https://github.com/authelia/authelia/blob/master/config.template.yml
+# https://github.com/authelia/authelia/blob/master/examples/compose/lite/authelia/configuration.yml
+
+theme: auto
+
+log:
+  level: info
+
+totp:
+  issuer: nentwich.dev
+
+webauthn:
+  display_name: nentwich.dev
+  enable_passkey_login: true
+
+# Third party push provider
+duo_api:
+  disable: true
+
+# TODO: switch to local ntp server that supports NTS
+ntp:
+  address: 'udp://time.cloudflare.com:123'
+
+server:
+  endpoints:
+    authz:
+      forward-auth: # used by Traefik
+        implementation: 'ForwardAuth'
+
+authentication_backend:
+  password_change:
+    disable: false
+  password_reset:
+    disable: false
+  file:
+    path: /config/users_database.yaml
+    watch: true
+    search:
+      email: true # login with email
+      case_insensitive: true
+
+# https://csrc.nist.gov/pubs/sp/800/63/b/4/final
+# section 3.1.1.2 Password Verifiers
+password_policy:
+  standard:
+    enabled: true
+    min_length: 15
+    max_length: 64
+    require_uppercase: false
+    require_lowercase: false
+    require_number: false
+    require_special: false
+
+# Access Control Rules
+# policy: 'bypass', 'one_factor', 'two_factor' or 'deny'
+# evaluated top to bottom
+access_control:
+  default_policy: deny
+  rules:
+    - domain: 'auth.nentwich.dev'
+      policy: bypass
+    - domain:
+        - 'nentwich.dev'
+        - '*.nentwich.dev'
+      policy: one_factor
+
+session:
+  name: authelia_session
+  same_site: lax
+  inactivity: 5m
+  expiration: 1h
+  remember_me: 1M # 1 month
+  cookies:
+    - domain: nentwich.dev
+      authelia_url: 'https://auth.nentwich.dev'
+      # default_redirection_url: 'https://www.nentwich.dev'
+
+regulation:
+  # 'ip' requires Traefik with `externalTrafficPolicy: Local`
+  modes:
+    - user
+    - ip
+  max_retries: 3
+  find_time: 2m
+  ban_time: 5m
+
+storage:
+  local:
+    path: '/config/db.sqlite3'
+
+notifier:
+  filesystem:
+    filename: '/config/notification.txt'

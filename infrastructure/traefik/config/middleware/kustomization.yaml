@@ -3,4 +3,5 @@ kind: Kustomization
 
 resources:
   - compression.yaml
+  - forward-auth.yaml
   - secure-headers.yaml
