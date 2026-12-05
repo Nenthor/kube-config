@@ -1,0 +1,9 @@
+# https://doc.traefik.io/traefik/reference/routing-configuration/http/middlewares/compress/
+# TODO: check if it compresses ANY content type. In this case limit to compressible types
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: compression
+  namespace: traefik
+spec:
+  compress: {}

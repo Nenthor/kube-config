@@ -86,8 +86,9 @@ spec:
         http: &secureHttp
           tls:
             enabled: true
-          middlewares: []
-            # - # TODO: add middlewares
+          middlewares:
+            - traefik-compression@kubernetescrd
+            - traefik-secure-headers@kubernetescrd
           aliasHeadersStrategy: delete
           # https://doc.traefik.io/traefik/v3.7/migrate/v3/#encoded-characters-configuration-default-values
           encodedCharacters:
