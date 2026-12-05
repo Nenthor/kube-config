@@ -19,6 +19,7 @@ spec:
       dependsOn: infra-metallb
     - name: metrics-server
     - name: monitoring
+    - name: traefik
     - name: trivy-operator
   resources:
     - apiVersion: kustomize.toolkit.fluxcd.io/v1

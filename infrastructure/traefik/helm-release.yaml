@@ -1,0 +1,117 @@
+# https://doc.traefik.io/traefik/
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: traefik
+  namespace: flux-system
+spec:
+  interval: 6h
+  url: oci://dhi.io/traefik-chart
+  ref:
+    tag: 43.0.0
+  secretRef:
+    name: registry-credentials
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: traefik
+  namespace: traefik
+spec:
+  interval: 1h
+  releaseName: traefik
+  chartRef:
+    kind: OCIRepository
+    name: traefik
+    namespace: flux-system
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
+  # https://github.com/traefik/traefik-helm-chart/blob/master/traefik/values.yaml
+  # https://github.com/traefik/traefik-helm-chart/blob/master/EXAMPLES.md
+  values:
+    priorityClassName: system-cluster-critical
+    global:
+      checkNewVersion: false
+
+    providers:
+      kubernetesCRD:
+        allowCrossNamespace: false # TODO: enable if required
+        allowExternalNameServices: false # TODO: enable if required
+
+    api:
+      dashboard: true # TODO: disable web ui
+
+    # https://doc.traefik.io/traefik/reference/routing-configuration/http/tls/tls-options/
+    tlsOptions:
+      default:
+        minVersion: VersionTLS13
+        sniStrict: true
+
+    # Entrypoints
+    ports:
+      websecure:
+        enabled: false
+
+      web:
+        enabled: true
+        port: 8000
+        expose:
+          nentwich: true
+          home: true
+        http:
+          redirections:
+            # redirect only modifies exposedPort, so it can redirect to all entrypoints
+            entryPoint: { to: ws-nentwich, scheme: https, permanent: true }
+
+      ws-nentwich:
+        port: 8100
+        exposedPort: 443
+        expose:
+          nentwich: true # service defined below
+        http: &secureHttp
+          tls:
+            enabled: true
+          middlewares: []
+            # - # TODO: add middlewares
+          aliasHeadersStrategy: delete
+          # https://doc.traefik.io/traefik/v3.7/migrate/v3/#encoded-characters-configuration-default-values
+          encodedCharacters:
+            allowEncodedSlash: false
+            allowEncodedBackSlash: false
+            allowEncodedNullCharacter: false
+            allowEncodedSemicolon: false
+            allowEncodedPercent: false
+            allowEncodedQuestionMark: false
+            allowEncodedHash: false
+        http3: &secureHttp3
+          enabled: true
+
+      ws-home:
+        port: 8101
+        exposedPort: 443
+        expose:
+          home: true
+        http: *secureHttp
+        http3: *secureHttp3
+
+    service:
+      enabled: false # disable default services
+      additionalServices:
+        nentwich:
+          single: true
+          spec: &serviceSpec
+            type: LoadBalancer
+            ipFamilyPolicy: RequireDualStack
+          annotations:
+            metallb.io/loadBalancerIPs: 10.77.70.100,fd1a:10:77:70::100
+
+        home:
+          single: true
+          spec: *serviceSpec
+          annotations:
+            metallb.io/loadBalancerIPs: 10.77.70.101,fd1a:10:77:70::101
