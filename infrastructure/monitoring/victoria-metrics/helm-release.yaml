@@ -56,6 +56,8 @@ spec:
         limits:
           cpu: 100m
           memory: 512Mi
+      extraArgs:
+        promscrape.configCheckInterval: 1m
       http:
         - name: http
           value: :8428
@@ -104,7 +106,7 @@ spec:
             - job_name: trivy-operator
               scrape_interval: 1m
               static_configs:
-                - targets: ['trivy-operator-trivy-operator-chart.trivy-operator:8080']
+                - targets: ['trivy-operator.trivy-operator:8080']
               metric_relabel_configs:
                 - source_labels: [__name__]
                   action: keep
