@@ -34,6 +34,7 @@ spec:
   # https://github.com/traefik/traefik-helm-chart/blob/master/traefik/values.yaml
   # https://github.com/traefik/traefik-helm-chart/blob/master/EXAMPLES.md
   values:
+    fullnameOverride: traefik
     priorityClassName: system-cluster-critical
 
     resources:
