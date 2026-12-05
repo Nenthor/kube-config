@@ -32,7 +32,8 @@ spec:
     crds: CreateReplace
   # https://github.com/aquasecurity/trivy-operator/blob/main/deploy/helm/values.yaml
   values:
-    priorityClassName: 'cluster-essential'
+    fullnameOverride: trivy-operator
+    priorityClassName: cluster-essential
 
     operator:
       builtInTrivyServer: true

@@ -31,6 +31,7 @@ spec:
     crds: CreateReplace
   # https://github.com/VictoriaMetrics/helm-charts/blob/master/charts/victoria-metrics-single/values.yaml
   values:
+    fullnameOverride: victoria-metrics
     useLegacyNaming: false
 
     # TODO: add network policy
