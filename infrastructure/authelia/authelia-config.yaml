@@ -62,7 +62,7 @@ access_control:
     - domain:
         - 'nentwich.dev'
         - '*.nentwich.dev'
-      policy: one_factor
+      policy: two_factor
 
 session:
   name: authelia_session
