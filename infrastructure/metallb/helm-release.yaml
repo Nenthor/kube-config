@@ -78,7 +78,7 @@ spec:
     frrk8s:
       enabled: false
 
-    # TODO: add network policy
     networkpolicies:
-      enabled: false
-      defaultDeny: false
+      enabled: true
+      defaultDeny: true
+      apiPort: 6443 # k3s API server
