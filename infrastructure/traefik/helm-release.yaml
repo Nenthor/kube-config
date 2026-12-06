@@ -79,7 +79,6 @@ spec:
         expose:
           nentwich: true
           home: true
-          forgejo: true
         http:
           redirections:
             # redirect only modifies exposedPort, so it can redirect to all entrypoints
@@ -118,16 +117,6 @@ spec:
         http: *secureHttp
         http3: *secureHttp3
 
-      ws-forgejo:
-        port: 8122
-        exposedPort: 443
-        expose:
-          forgejo: true
-        http: *secureHttp
-        http3: *secureHttp3
-        transport:
-          respondingTimeouts:
-            readTimeout: 30m
       ssh-forgejo:
         port: 8222
         exposedPort: 22
