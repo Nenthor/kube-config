@@ -50,7 +50,7 @@ spec:
 
     providers:
       kubernetesCRD:
-        allowCrossNamespace: false # TODO: enable if required
+        allowCrossNamespace: true
         allowExternalNameServices: false # TODO: enable if required
 
     api:
@@ -79,6 +79,7 @@ spec:
         expose:
           nentwich: true
           home: true
+          forgejo: true
         http:
           redirections:
             # redirect only modifies exposedPort, so it can redirect to all entrypoints
@@ -95,7 +96,6 @@ spec:
           middlewares:
             - traefik-compression@kubernetescrd
             - traefik-secure-headers@kubernetescrd
-            - traefik-forward-auth@kubernetescrd
           aliasHeadersStrategy: delete
           # https://doc.traefik.io/traefik/v3.7/migrate/v3/#encoded-characters-configuration-default-values
           encodedCharacters:
@@ -118,6 +118,23 @@ spec:
         http: *secureHttp
         http3: *secureHttp3
 
+      ws-forgejo:
+        port: 8122
+        exposedPort: 443
+        expose:
+          forgejo: true
+        http: *secureHttp
+        http3: *secureHttp3
+        transport:
+          respondingTimeouts:
+            readTimeout: 30m
+      ssh-forgejo:
+        port: 8222
+        exposedPort: 22
+        protocol: TCP
+        expose:
+          forgejo: true
+
     service:
       enabled: false # disable default services
       additionalServices:
@@ -135,3 +152,9 @@ spec:
           spec: *serviceSpec
           annotations:
             metallb.io/loadBalancerIPs: 10.77.70.101,fd1a:10:77:70::101
+
+        forgejo:
+          single: true
+          spec: *serviceSpec
+          annotations:
+            metallb.io/loadBalancerIPs: 10.77.70.122,fd1a:10:77:70::122

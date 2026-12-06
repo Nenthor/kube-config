@@ -1,0 +1,36 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: forgejo-db
+  namespace: forgejo
+spec:
+  name: forgejo
+  owner: forgejo
+  cluster:
+    name: postgres
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: postgres
+  namespace: forgejo
+spec:
+  instances: 1
+
+  storage:
+    size: 16Gi
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+  managed:
+    roles:
+      - name: forgejo
+        login: true
+        passwordSecret:
+          name: db-credentials
