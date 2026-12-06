@@ -64,7 +64,7 @@ spec:
         traefik.ingress.kubernetes.io/router.tls: 'true'
         # traefik.ingress.kubernetes.io/router.middlewares: forgejo-csp-header@kubernetescrd
       hosts:
-        - host: git2.nentwich.dev
+        - host: git.nentwich.dev
           paths:
             - path: /
               pathType: Prefix
@@ -100,7 +100,7 @@ spec:
           NAME: forgejo
 
         server:
-          ROOT_URL: 'https://git2.nentwich.dev'
+          ROOT_URL: 'https://git.nentwich.dev'
           SSH_LISTEN_PORT: 2222
           SSH_SERVER_USE_PROXY_PROTOCOL: 'true'
 
