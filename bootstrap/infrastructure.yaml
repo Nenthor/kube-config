@@ -23,6 +23,7 @@ spec:
       dependsOn: infra-metallb
     - name: metrics-server
     - name: monitoring
+    - name: postgres-operator
     - name: traefik
       dependsOn: infra-cert-manager
     - name: traefik-config
