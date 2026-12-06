@@ -108,6 +108,7 @@ spec:
             allowEncodedHash: false
         http3: &secureHttp3
           enabled: true
+          advertisedPort: 443
 
       ws-home:
         port: 8101
