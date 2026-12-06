@@ -7,4 +7,5 @@ resources:
   - database.yaml
   - helm-release.yaml
   - ingress-route-tcp.yaml
+  - ingress-route-middleware.yaml
   - network-policy.yaml

@@ -62,7 +62,7 @@ spec:
       annotations:
         traefik.ingress.kubernetes.io/router.entrypoints: ws-nentwich
         traefik.ingress.kubernetes.io/router.tls: 'true'
-        # traefik.ingress.kubernetes.io/router.middlewares: forgejo-csp-header@kubernetescrd
+        traefik.ingress.kubernetes.io/router.middlewares: forgejo-csp-header@kubernetescrd
       hosts:
         - host: git.nentwich.dev
           paths:
