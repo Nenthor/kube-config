@@ -122,7 +122,7 @@ spec:
         exposedPort: 22
         protocol: TCP
         expose:
-          forgejo: true
+          nentwich: true
 
     service:
       enabled: false # disable default services
@@ -141,9 +141,3 @@ spec:
           spec: *serviceSpec
           annotations:
             metallb.io/loadBalancerIPs: 10.77.70.101,fd1a:10:77:70::101
-
-        forgejo:
-          single: true
-          spec: *serviceSpec
-          annotations:
-            metallb.io/loadBalancerIPs: 10.77.70.122,fd1a:10:77:70::122
