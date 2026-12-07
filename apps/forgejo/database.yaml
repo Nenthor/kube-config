@@ -23,11 +23,17 @@ spec:
 
   resources:
     requests:
-      cpu: 100m
-      memory: 256Mi
+      cpu: 10m
+      memory: 128Mi
     limits:
       cpu: 500m
       memory: 512Mi
+
+  # https://wiki.postgresql.org/wiki/Tuning_Your_PostgreSQL_Server
+  postgresql:
+    parameters:
+      max_connections: '30'
+      shared_buffers: 64MB
 
   managed:
     roles:
