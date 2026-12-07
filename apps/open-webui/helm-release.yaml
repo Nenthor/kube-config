@@ -1,0 +1,269 @@
+# https://docs.openwebui.com/
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: open-webui
+  namespace: open-webui
+spec:
+  interval: 6h
+  url: oci://ghcr.io/open-webui/helm-charts/open-webui
+  ref:
+    tag: 18.0.0
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: open-webui
+  namespace: open-webui
+spec:
+  interval: 1h
+  releaseName: open-webui
+  chartRef:
+    kind: OCIRepository
+    name: open-webui
+    namespace: open-webui
+  # https://github.com/open-webui/helm-charts/blob/main/charts/open-webui/values.yaml
+  values:
+    # Disable installing local ollama
+    ollama:
+      enabled: false
+
+    ollamaUrls:
+      - http://ollama.home.nentwich.dev:11434 # TODO: migrate ollama to cluster
+
+    # Pipelines was archived Oct 29, 2026
+    pipelines:
+      enabled: false
+
+    # Text extraction. Disabled due to high resource consumption
+    tika:
+      enabled: false
+
+    websocket:
+      enabled: true
+      manager: ''
+      redis:
+        enabled: false
+
+    image:
+      useSlim: true
+
+    # FIXME: https://github.com/open-webui/helm-charts/issues/342
+    copyAppData:
+      command: ['sh', '-c', 'cp -R -n /app/backend/data/. /tmp/app-data/']
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
+
+    podSecurityContext:
+      fsGroup: 1001
+      fsGroupChangePolicy: OnRootMismatch
+      seccompProfile:
+        type: RuntimeDefault
+
+    containerSecurityContext:
+      runAsUser: 1001
+      runAsGroup: 1001
+      runAsNonRoot: true
+      privileged: false
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: false
+      capabilities:
+        drop: ['ALL']
+
+    volumes:
+      - name: home
+        emptyDir:
+          sizeLimit: 256Mi
+    volumeMounts:
+      container:
+        - name: home
+          mountPath: /home/open-webui
+
+    livenessProbe:
+      httpGet:
+        path: /health
+        port: http
+      failureThreshold: 3
+      periodSeconds: 30
+      timeoutSeconds: 5
+
+    readinessProbe:
+      httpGet:
+        path: /health/db
+        port: http
+      failureThreshold: 3
+      periodSeconds: 10
+      timeoutSeconds: 5
+
+    startupProbe:
+      httpGet:
+        path: /health
+        port: http
+      initialDelaySeconds: 10
+      periodSeconds: 5
+      failureThreshold: 60
+
+    resources:
+      requests:
+        cpu: 10m
+        memory: 512Mi
+      limits:
+        cpu: 1000m
+        memory: 1Gi
+
+    ingress:
+      enabled: true
+      class: traefik
+      host: 'chat.home.nentwich.dev'
+      annotations:
+        traefik.ingress.kubernetes.io/router.entrypoints: ws-home
+        traefik.ingress.kubernetes.io/router.tls: 'true'
+        # traefik.ingress.kubernetes.io/router.middlewares: open-webui-csp-header@kubernetescrd
+
+    persistence:
+      size: 2Gi
+
+    # https://www.authelia.com/integration/openid-connect/clients/open-webui/
+    sso:
+      enabled: true
+      enableSignup: true
+      enableRoleManagement: true
+      oidc:
+        enabled: true
+        clientId: open-webui
+        clientExistingSecret: webui-credentials
+        clientExistingSecretKey: oauth-client-secret
+        providerUrl: 'https://auth.nentwich.dev/.well-known/openid-configuration'
+        providerName: Authelia
+        scopes: 'openid email profile groups'
+      roleManagement:
+        rolesClaim: groups
+        allowedRoles: 'open-webui-user,open-webui-admin'
+        adminRoles: 'open-webui-admin'
+
+    # ollama only
+    enableOpenaiApi: false
+
+    extraEnvVars:
+      - name: HOME
+        value: /home/open-webui
+      # recreated from the frontend build on every start; the default
+      # (/app/backend/open_webui/static) is root-owned in the image
+      - name: STATIC_DIR
+        value: /home/open-webui/static
+      - name: WEBUI_URL
+        value: 'https://chat.home.nentwich.dev'
+      - name: OPENID_REDIRECT_URI
+        value: 'https://chat.home.nentwich.dev/oauth/oidc/callback'
+      - name: WEBUI_SECRET_KEY
+        valueFrom:
+          secretKeyRef:
+            name: webui-credentials
+            key: webui-secret-key
+      - name: DATABASE_TYPE
+        value: postgresql
+      - name: DATABASE_HOST
+        value: postgres-rw.open-webui.svc.cluster.local
+      - name: DATABASE_PORT
+        value: '5432'
+      - name: DATABASE_NAME
+        value: open-webui
+      - name: DATABASE_USER
+        valueFrom:
+          secretKeyRef:
+            name: db-credentials
+            key: username
+      - name: DATABASE_PASSWORD
+        valueFrom:
+          secretKeyRef:
+            name: db-credentials
+            key: password
+
+    # https://docs.openwebui.com/reference/env-configuration/
+    commonEnvVars:
+      # ONLY git config allowed. UI edits are not persisted.
+      - name: ENABLE_PERSISTENT_CONFIG
+        value: 'False'
+
+      # auth
+      - name: ENABLE_SIGNUP
+        value: 'False'
+      - name: ENABLE_LOGIN_FORM
+        value: 'False'
+      - name: ENABLE_PASSWORD_AUTH
+        value: 'False'
+      - name: OAUTH_CODE_CHALLENGE_METHOD
+        value: S256
+
+      # security
+      - name: WEBUI_SESSION_COOKIE_SECURE
+        value: 'True'
+      - name: CORS_ALLOW_ORIGIN
+        value: 'https://chat.home.nentwich.dev'
+
+      # traefik (ws-home) already compresses
+      - name: ENABLE_COMPRESSION_MIDDLEWARE
+        value: 'False'
+
+      # telemetry
+      - name: OFFLINE_MODE
+        value: 'True'
+      - name: ENABLE_COMMUNITY_SHARING
+        value: 'False'
+      - name: ANONYMIZED_TELEMETRY
+        value: 'false'
+      - name: DO_NOT_TRACK
+        value: 'true'
+      - name: SCARF_NO_ANALYTICS
+        value: 'true'
+
+      # Remove unnecessary model calls
+      - name: ENABLE_TAGS_GENERATION
+        value: 'False'
+      - name: ENABLE_FOLLOW_UP_GENERATION
+        value: 'False'
+
+      # vector store
+      - name: PGVECTOR_CREATE_EXTENSION
+        value: 'false'
+      - name: PGVECTOR_INITIALIZE_MAX_VECTOR_LENGTH
+
+        value: '1024' # vector size of qwen3-embedding:0.6b
+
+      # RAG
+      - name: RAG_EMBEDDING_ENGINE
+        value: ollama
+      - name: RAG_OLLAMA_BASE_URL
+        value: 'http://ollama.home.nentwich.dev:11434'
+      - name: RAG_EMBEDDING_MODEL
+        value: qwen3-embedding:0.6b #ollama pull qwen3-embedding:0.6b
+
+      # Timezone
+      - name: TZ
+        value: Europe/Berlin
+
+      # disable speech to text
+      - name: USER_PERMISSIONS_CHAT_STT
+        value: 'False'
+      - name: USER_PERMISSIONS_CHAT_CALL
+        value: 'False'
+
+      # web search
+      - name: ENABLE_WEB_SEARCH
+        value: 'True'
+      - name: WEB_SEARCH_ENGINE
+        value: 'searxng'
+      - name: SEARXNG_QUERY_URL
+        value: 'https://search.home.nentwich.dev/search?q=<query>'
+      - name: WEB_SEARCH_RESULT_COUNT
+        value: '3'
+      - name: WEB_SEARCH_CONCURRENT_REQUESTS
+        value: '10'

@@ -112,14 +112,11 @@ identity_providers:
     # generate client secret with:
     # nix shell nixpkgs#authelia -c authelia crypto hash generate pbkdf2 --variant sha512
     clients:
-      # Flux Web UI
-      - client_id: flux
-        client_name: Flux Web UI
-        client_secret: '$pbkdf2-sha512$310000$FcMBiAurDZQ6Ik3PvQ39ng$.RbniYAGcNp6UAodb5RVu96fwZ.actm8W.82QXWo6ur5o9pYG1TfZgZiOlZK1t.oc4JCB30iN0N3wUI0dJCkSg'
-        public: false
+      # Open WebUI
+      # https://www.authelia.com/integration/openid-connect/clients/open-webui/
+      - client_id: open-webui
+        client_name: Open WebUI
+        client_secret: '$pbkdf2-sha512$310000$nHc0hQT3.rkT3.Mw84GO6Q$5wXmfCu4sLV9KzJXJxIWC3cfRchBqxxRc36oM2buOff0bmPtmqtxw5jBfIUuZ2UEF7Ue/WQDMxR86PgtueTuLQ'
+        pkce_challenge_method: S256
         redirect_uris:
-          - 'https://flux.home.nentwich.dev/oauth2/callback'
-        scopes: ['openid', 'groups', 'email', 'profile', 'offline_access']
-        grant_types:
-          - authorization_code
-          - refresh_token
+          - 'https://chat.home.nentwich.dev/oauth/oidc/callback'
