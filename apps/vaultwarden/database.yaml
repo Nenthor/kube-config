@@ -3,7 +3,6 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
   name: vaultwarden-db
-  namespace: vaultwarden
 spec:
   name: vaultwarden
   owner: vaultwarden
@@ -14,7 +13,6 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
   name: postgres
-  namespace: vaultwarden
 spec:
   instances: 1
 

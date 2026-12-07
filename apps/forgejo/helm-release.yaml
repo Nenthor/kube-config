@@ -3,7 +3,6 @@ apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
   name: forgejo
-  namespace: forgejo
 spec:
   interval: 6h
   url: oci://code.forgejo.org/forgejo-helm/forgejo
@@ -17,14 +16,12 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: forgejo
-  namespace: forgejo
 spec:
   interval: 1h
   releaseName: forgejo
   chartRef:
     kind: OCIRepository
     name: forgejo
-    namespace: forgejo
   # https://code.forgejo.org/forgejo-helm/forgejo-helm/src/branch/main/values.yaml
   values:
     image:

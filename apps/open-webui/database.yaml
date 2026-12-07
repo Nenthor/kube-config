@@ -3,7 +3,6 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
   name: open-webui-db
-  namespace: open-webui
 spec:
   name: open-webui
   owner: open-webui
@@ -18,7 +17,6 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
   name: postgres
-  namespace: open-webui
 spec:
   instances: 1
 

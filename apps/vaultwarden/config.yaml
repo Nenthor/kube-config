@@ -3,7 +3,6 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: vaultwarden-config
-  namespace: vaultwarden
 data:
   DOMAIN: 'https://vw.home.nentwich.dev'
   ROCKET_PORT: '8080'

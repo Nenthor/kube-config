@@ -3,7 +3,6 @@ apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
   name: open-webui
-  namespace: open-webui
 spec:
   interval: 6h
   url: oci://ghcr.io/open-webui/helm-charts/open-webui
@@ -17,14 +16,12 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: open-webui
-  namespace: open-webui
 spec:
   interval: 1h
   releaseName: open-webui
   chartRef:
     kind: OCIRepository
     name: open-webui
-    namespace: open-webui
   # https://github.com/open-webui/helm-charts/blob/main/charts/open-webui/values.yaml
   values:
     # Disable installing local ollama

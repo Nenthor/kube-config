@@ -2,7 +2,6 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: webdav
-  namespace: webdav
 spec:
   selector:
     matchLabels:

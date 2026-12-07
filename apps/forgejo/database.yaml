@@ -3,7 +3,6 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
   name: forgejo-db
-  namespace: forgejo
 spec:
   name: forgejo
   owner: forgejo
@@ -14,7 +13,6 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
   name: postgres
-  namespace: forgejo
 spec:
   instances: 1
 
