@@ -29,9 +29,14 @@ spec:
         - { port: 443, protocol: TCP }
     # auth.nentwich.dev
     - to:
-        - ipBlock: { cidr: 10.77.70.100/32 }
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
       ports:
-        - { port: 443, protocol: TCP }
+        - { port: 8100, protocol: TCP } # ws-nentwich entrypoint
     # Internet access
     - to:
         - ipBlock:
