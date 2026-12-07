@@ -17,6 +17,7 @@ spec:
     - name: dart
     - name: forgejo
     - name: open-webui
+    - name: portfolio
     - name: vaultwarden
     - name: webdav
   resources:
