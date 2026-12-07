@@ -8,7 +8,7 @@ spec:
     - ws-home
   routes:
     - kind: Rule
-      match: Host(`vw2.home.nentwich.dev`)
+      match: Host(`vw.home.nentwich.dev`)
       services:
         - name: vaultwarden
           port: http

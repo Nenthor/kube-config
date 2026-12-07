@@ -5,7 +5,7 @@ metadata:
   name: vaultwarden-config
   namespace: vaultwarden
 data:
-  DOMAIN: 'https://vw2.home.nentwich.dev'
+  DOMAIN: 'https://vw.home.nentwich.dev'
   ROCKET_PORT: '8080'
   DATA_FOLDER: '/data'
   SIGNUPS_ALLOWED: 'false'
