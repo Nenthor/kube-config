@@ -7,7 +7,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/argoproj-labs/argocd-image-updater.git
-    targetRevision: v1.4.0
+    targetRevision: v1.5.1
     path: config/default
     kustomize:
       patches:
