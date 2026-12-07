@@ -16,6 +16,7 @@ spec:
     - name: crabtrades
     - name: dart
     - name: forgejo
+    - name: homepage
     - name: open-webui
     - name: portfolio
     - name: screenshare-webrtc

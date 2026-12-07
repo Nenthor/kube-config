@@ -1,0 +1,35 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: homepage
+spec:
+  entryPoints:
+    - ws-home
+  routes:
+    - kind: Rule
+      match: Host(`family.home.nentwich.dev`)
+      services:
+        - name: homepage
+          port: http
+      middlewares:
+        - name: csp-header
+  tls: {}
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: csp-header
+spec:
+  headers:
+    contentSecurityPolicy: >-
+      default-src 'none';
+      script-src 'self' 'unsafe-inline';
+      style-src 'self' 'unsafe-inline';
+      img-src 'self';
+      font-src 'self';
+      manifest-src 'self';
+      object-src 'none';
+      base-uri 'self';
+      form-action 'none';
+      frame-ancestors 'none';
+      upgrade-insecure-requests;
