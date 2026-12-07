@@ -34,7 +34,7 @@ spec:
               kubernetes.io/metadata.name: traefik
           podSelector:
             matchLabels:
-              app.kubernetes.io/name: traefik
+              app.kubernetes.io/name: traefik-chart
       ports:
         - { port: 8100, protocol: TCP } # ws-nentwich entrypoint
     # Internet access

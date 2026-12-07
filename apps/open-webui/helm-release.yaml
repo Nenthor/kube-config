@@ -131,6 +131,12 @@ spec:
     persistence:
       size: 2Gi
 
+    workload:
+      kind: Deployment
+    strategy:
+      type: Recreate
+    revisionHistoryLimit: 5
+
     # https://www.authelia.com/integration/openid-connect/clients/open-webui/
     sso:
       enabled: true
