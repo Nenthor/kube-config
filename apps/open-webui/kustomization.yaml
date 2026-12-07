@@ -6,4 +6,5 @@ resources:
   - webui-credentials.sops.yaml
   - database.yaml
   - helm-release.yaml
+  - ingress-route-middleware.yaml
   - network-policy.yaml

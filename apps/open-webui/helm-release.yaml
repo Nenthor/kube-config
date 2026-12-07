@@ -126,7 +126,7 @@ spec:
       annotations:
         traefik.ingress.kubernetes.io/router.entrypoints: ws-home
         traefik.ingress.kubernetes.io/router.tls: 'true'
-        # traefik.ingress.kubernetes.io/router.middlewares: open-webui-csp-header@kubernetescrd
+        traefik.ingress.kubernetes.io/router.middlewares: open-webui-csp-header@kubernetescrd
 
     persistence:
       size: 2Gi
