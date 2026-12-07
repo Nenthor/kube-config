@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: screenshare-webrtc
+spec:
+  type: ClusterIP
+  selector:
+    app: screenshare-webrtc
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

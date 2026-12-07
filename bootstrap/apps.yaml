@@ -18,6 +18,7 @@ spec:
     - name: forgejo
     - name: open-webui
     - name: portfolio
+    - name: screenshare-webrtc
     - name: vaultwarden
     - name: webdav
   resources:
