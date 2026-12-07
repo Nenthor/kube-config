@@ -13,6 +13,7 @@ spec:
       ready: true
   wait: true
   inputs:
+    - name: crabtrades
     - name: forgejo
     - name: open-webui
     - name: vaultwarden
