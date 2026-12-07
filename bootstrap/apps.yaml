@@ -15,6 +15,7 @@ spec:
   inputs:
     - name: forgejo
     - name: vaultwarden
+    - name: webdav
   resources:
     - apiVersion: v1
       kind: Namespace

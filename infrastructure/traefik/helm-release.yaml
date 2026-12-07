@@ -116,6 +116,9 @@ spec:
           home: true
         http: *secureHttp
         http3: *secureHttp3
+        transport:
+          respondingTimeouts:
+            readTimeout: 1h
 
       ssh-forgejo:
         port: 8222
