@@ -8,7 +8,11 @@ spec:
       app: crabtrades
   revisionHistoryLimit: 5
   strategy:
-    type: Recreate
+    # CrabTrades project is complete and displays is view-only now
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   template:
     metadata:
       labels:
