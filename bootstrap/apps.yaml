@@ -14,6 +14,7 @@ spec:
   wait: true
   inputs:
     - name: forgejo
+    - name: vaultwarden
   resources:
     - apiVersion: v1
       kind: Namespace
