@@ -25,7 +25,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: pelican-panel
-          image: ghcr.io/pelican/panel:v1.0.0-rc.5
+          image: ghcr.io/pelican/panel:v1.0.0
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
