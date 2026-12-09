@@ -1,0 +1,94 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: mariadb-operator
+  namespace: flux-system
+spec:
+  interval: 6h
+  url: oci://ghcr.io/mariadb-operator/charts/mariadb-operator
+  ref:
+    tag: 26.10.2
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: mariadb-operator
+  namespace: mariadb-operator
+spec:
+  interval: 1h
+  releaseName: mariadb-operator
+  chartRef:
+    kind: OCIRepository
+    name: mariadb-operator
+    namespace: flux-system
+  # DO NOT TOUCH
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: CustomResourceDefinition
+            patch: '[{"op": "add", "path": "/metadata/annotations/helm.sh~1resource-policy", "value": "keep"}]'
+  # https://github.com/mariadb-operator/mariadb-operator/blob/main/deploy/charts/mariadb-operator/values.yaml
+  values:
+    fullnameOverride: mariadb-operator
+    priorityClassName: system-cluster-critical
+
+    crds:
+      enabled: true
+
+    podSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 65532
+      runAsGroup: 65532
+      seccompProfile:
+        type: RuntimeDefault
+
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop: [ALL]
+
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        cpu: 100m
+        memory: 128Mi
+
+    webhook:
+      priorityClassName: system-cluster-critical
+
+      # use existing cert-manager
+      cert:
+        certManager:
+          enabled: true
+
+      podSecurityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: [ALL]
+
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          cpu: 100m
+          memory: 128Mi
+
+    # use existing cert-manager
+    certController:
+      enabled: false

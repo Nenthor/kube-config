@@ -17,6 +17,8 @@ spec:
     - name: flux-web
       dependsOn: infra-authelia
     - name: local-path-provisioner
+    - name: mariadb-operator
+      dependsOn: infra-cert-manager
     - name: metallb
     - name: metallb-config
       path: metallb/config
