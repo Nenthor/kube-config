@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - db-credentials.sops.yaml
+  - panel-credentials.sops.yaml
+  - database.yaml
+  - redis.yaml
+  - config.yaml
+  - pvc.yaml
+  - pelican-panel.yaml
+  - service.yaml
+  - ingress-route.yaml
+  - network-policy.yaml

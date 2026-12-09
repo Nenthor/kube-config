@@ -1,0 +1,97 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pelican-panel
+spec:
+  selector:
+    matchLabels:
+      app: pelican-panel
+  revisionHistoryLimit: 5
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: pelican-panel
+    spec:
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsGroup: 82
+        runAsUser: 82
+        fsGroup: 82
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: pelican-panel
+          image: ghcr.io/pelican/panel:v1.0.0-rc.5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ['ALL']
+          ports:
+            - name: http
+              containerPort: 80
+          envFrom:
+            - configMapRef:
+                name: pelican-panel-config
+            - secretRef:
+                name: panel-credentials
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-credentials
+                  key: password
+          startupProbe:
+            httpGet: { path: /up, port: http }
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            tcpSocket: { port: http }
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet: { path: /up, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 10m
+              memory: 256Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+          volumeMounts:
+            - mountPath: /pelican-data
+              name: tmp
+              subPath: pelican-data
+            - mountPath: /pelican-data/storage
+              name: pelican-storage
+            - mountPath: /var/www/html/storage/framework/views
+              name: tmp
+              subPath: storage-views
+            - mountPath: /var/www/html/storage/logs
+              name: tmp
+              subPath: storage-logs
+            - mountPath: /var/www/html/storage/app/private # livewire temp uploads
+              name: tmp
+              subPath: storage-private
+            - mountPath: /var/www/html/bootstrap/cache # packages/services manifests, filament cache (regenerated)
+              name: tmp
+              subPath: bootstrap-cache
+            - mountPath: /var/run/supervisord
+              name: tmp
+              subPath: supervisord
+            - mountPath: /tmp
+              name: tmp
+              subPath: tmp
+      volumes:
+        - name: pelican-storage
+          persistentVolumeClaim:
+            claimName: pelican-storage
+        - name: tmp
+          emptyDir:
+            sizeLimit: 1Gi

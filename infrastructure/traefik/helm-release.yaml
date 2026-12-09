@@ -51,7 +51,7 @@ spec:
     providers:
       kubernetesCRD:
         allowCrossNamespace: true
-        allowExternalNameServices: false # TODO: enable if required
+        allowExternalNameServices: true
 
     api:
       dashboard: true # TODO: disable web ui
