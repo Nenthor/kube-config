@@ -34,13 +34,3 @@ spec:
       form-action 'none';
       frame-ancestors 'none';
       upgrade-insecure-requests;
-
-    # allow screen/camera and fullscreen
-    permissionsPolicy: >-
-      camera=(self),
-      display-capture=(self),
-      fullscreen=(self),
-      microphone=(),
-      geolocation=(),
-      payment=(),
-      usb=()

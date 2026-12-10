@@ -18,6 +18,12 @@ spec:
       Cross-Origin-Resource-Policy: same-site
       X-DNS-Prefetch-Control: off
       X-Robots-Tag: 'none,nosnippet,notranslate,noimageindex'
+      Permissions-Policy: >-
+        accelerometer=(), autoplay=(self), bluetooth=(), browsing-topics=(), camera=(self),
+        display-capture=(self), fullscreen=(self), geolocation=(), gyroscope=(), hid=(),
+        idle-detection=(), magnetometer=(), microphone=(), midi=(), payment=(),
+        picture-in-picture=(self), publickey-credentials-get=(self), screen-wake-lock=(self),
+        serial=(), usb=(), xr-spatial-tracking=()
 
       Server: ''
       Powered-By: ''
