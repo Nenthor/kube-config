@@ -42,6 +42,8 @@ spec:
             - secretRef:
                 name: vw-credentials
           env:
+            - name: PASSWORD_HINTS_ALLOWED
+              value: 'false'
             - name: DB_PASSWORD
               valueFrom:
                 secretKeyRef:

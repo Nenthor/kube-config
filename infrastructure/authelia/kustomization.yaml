@@ -9,7 +9,7 @@ resources:
   - service.yaml
   - ingress-route.yaml
 
-configMapGenerator:
+secretGenerator:
   - name: authelia-config
     namespace: authelia
     files:

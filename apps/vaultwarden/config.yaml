@@ -10,6 +10,5 @@ data:
   SIGNUPS_ALLOWED: 'false'
   SENDS_ALLOWED: 'true'
   TRASH_AUTO_DELETE_DAYS: '14'
-  PASSWORD_HINTS_ALLOWED: 'false'
   IP_HEADER_TRUSTED_PROXIES: 'local' # accepts it from any non global address
   ICON_SERVICE: 'bitwarden'
