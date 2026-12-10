@@ -9,6 +9,7 @@ configMapGenerator:
   - name: grafana-dashboards-default
     namespace: monitoring
     files:
+      - dashboards/homelab-overview.json
       - dashboards/trivy-vulnerabilities.json
     options:
       disableNameSuffixHash: true

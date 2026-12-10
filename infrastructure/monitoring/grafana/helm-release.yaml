@@ -61,6 +61,7 @@ spec:
         apiVersion: 1
         datasources:
           - name: VictoriaMetrics
+            uid: victoria-metrics
             type: prometheus
             url: http://vmsingle-victoria-metrics:8428
             access: proxy
