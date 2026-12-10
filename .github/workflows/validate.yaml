@@ -1,0 +1,50 @@
+name: Validate
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - nix-kube
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Build
+        run: |
+          # every path Flux deploys
+          paths=(
+            bootstrap
+            $(yq '.spec.inputs[] | "apps/" + .name' bootstrap/apps.yaml)
+            $(yq '.spec.inputs[] | "infrastructure/" + (.path // .name)' bootstrap/infrastructure.yaml)
+          )
+
+          mkdir rendered
+          for path in "${paths[@]}"; do
+            file=$(echo "$path" | tr / -)
+            kustomize build "$path" | yq 'del(.sops)' > "rendered/$file.yaml"
+          done
+
+      - name: Validate
+        uses: docker://ghcr.io/yannh/kubeconform:v0.8.0@sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e
+        with:
+          args: >-
+            -strict -summary -ignore-missing-schemas
+            -schema-location default
+            -schema-location https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json
+            rendered/
+
+      - name: Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: rendered
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          trivyignores: .trivyignore.yaml

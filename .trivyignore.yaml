@@ -1,0 +1,2 @@
+# Paths are file names inside the rendered/ directory produced by .github/workflows/validate.yaml
+misconfigurations: []
