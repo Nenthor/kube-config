@@ -3,6 +3,7 @@ kind: PersistentVolumeClaim
 metadata:
   name: pelican-storage
 spec:
+  storageClassName: local-path-stable
   accessModes:
     - ReadWriteOnce
   resources:
