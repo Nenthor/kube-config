@@ -255,6 +255,8 @@ spec:
         value: Europe/Berlin
 
       # disable speech to text
+      - name: AUDIO_STT_ENGINE
+        value: 'webapi'
       - name: USER_PERMISSIONS_CHAT_STT
         value: 'False'
       - name: USER_PERMISSIONS_CHAT_CALL
