@@ -1,0 +1,118 @@
+# https://github.com/authelia/authelia/blob/master/config.template.yml
+# https://github.com/authelia/authelia/blob/master/examples/compose/lite/authelia/configuration.yml
+
+theme: auto
+
+server:
+  address: 'tcp://:9091'
+  endpoints:
+    authz:
+      forward-auth: # used by Traefik
+        implementation: 'ForwardAuth'
+
+log:
+  level: info
+
+totp:
+  issuer: nentwich.dev
+
+webauthn:
+  display_name: nentwich.dev
+  enable_passkey_login: true
+
+# Third party push provider
+duo_api:
+  disable: true
+
+authentication_backend:
+  password_change:
+    disable: false
+  password_reset:
+    disable: true # TODO: enable once SMTP is ready
+  file: # TODO: change to LLDAP
+    path: /config/users_database.yaml
+    watch: true
+    search:
+      email: true # login with email
+      case_insensitive: true
+
+# https://csrc.nist.gov/pubs/sp/800/63/b/4/final
+# section 3.1.1.2 Password Verifiers
+password_policy:
+  standard:
+    enabled: true
+    min_length: 15
+    max_length: 64
+    require_uppercase: false
+    require_lowercase: false
+    require_number: false
+    require_special: false
+
+# Access Control Rules used by forwardAuth middleware
+# policy: 'bypass', 'one_factor', 'two_factor' or 'deny'
+# evaluated top to bottom
+access_control:
+  default_policy: deny
+  rules:
+    - domain: 'auth.nentwich.dev'
+      policy: bypass
+    - domain:
+        - 'flux.home.nentwich.dev'
+        - 'syncthing.home.nentwich.dev'
+      subject: 'group:admins' # admin only
+      policy: two_factor
+
+session:
+  # TODO: change to redis if HA or staying logged in is required
+  name: authelia_session
+  same_site: lax
+  inactivity: 5m
+  expiration: 1h
+  remember_me: 1M # 1 month
+  cookies:
+    - domain: nentwich.dev
+      authelia_url: 'https://auth.nentwich.dev'
+      # default_redirection_url: 'https://www.nentwich.dev'
+
+regulation:
+  # 'ip' requires Traefik with `externalTrafficPolicy: Local`
+  modes:
+    - ip
+  max_retries: 3
+  find_time: 2m
+  ban_time: 5m
+
+storage:
+  # TODO: switch to postgres if HA is required
+  local:
+    path: /config/db.sqlite3
+
+notifier:
+  # TODO: switch to SMTP if this gets tedious
+  filesystem:
+    filename: /config/notification.txt
+
+identity_providers:
+  oidc:
+    jwks:
+      - key_id: main
+        algorithm: RS256
+        use: sig
+        # prettier-ignore
+        key: {{ secret "/etc/authelia/secrets/oidc-jwks-key" | mindent 10 "|" | msquote }}
+    # authorization_policies: # TODO: do I need this, what does it do? one factor in local network, otherwise two? or passkey is one_factor otherwise two?
+    lifespans:
+      access_token: 1h
+      authorize_code: 1m
+      refresh_token: 30d # add 'offline_access' scope and 'refresh_token' grant_type
+    # generate client secret with:
+    # nix shell nixpkgs#authelia -c authelia crypto hash generate pbkdf2 --variant sha512
+    clients:
+      # Open WebUI
+      # https://www.authelia.com/integration/openid-connect/clients/open-webui/
+      - client_id: open-webui
+        client_name: Open WebUI
+        client_secret: '$pbkdf2-sha512$310000$nHc0hQT3.rkT3.Mw84GO6Q$5wXmfCu4sLV9KzJXJxIWC3cfRchBqxxRc36oM2buOff0bmPtmqtxw5jBfIUuZ2UEF7Ue/WQDMxR86PgtueTuLQ'
+        pkce_challenge_method: S256
+        redirect_uris:
+          - 'https://chat.home.nentwich.dev/oauth/oidc/callback'

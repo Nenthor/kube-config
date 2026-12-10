@@ -1,34 +1,30 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: webdav-app
-  namespace: webdav
-  annotations:
-    argocd.argoproj.io/sync-wave: '0'
+  name: webdav
 spec:
-  replicas: 1
-  strategy:
-    type: Recreate
   selector:
     matchLabels:
-      app: webdav-app
+      app: webdav
+  revisionHistoryLimit: 5
+  strategy:
+    type: Recreate
   template:
     metadata:
       labels:
-        app: webdav-app
+        app: webdav
     spec:
-      automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
-        runAsUser: 1000
-        runAsGroup: 1000
-        fsGroup: 1000
+        runAsGroup: 65532
+        runAsUser: 65532
+        fsGroup: 65532
         fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
       containers:
-        - name: webdav-container
-          image: rclone/rclone:1.75.2
+        - name: webdav
+          image: dhi.io/rclone:1.76.0-alpine
           args:
             - serve
             - webdav
@@ -48,21 +44,25 @@ spec:
           envFrom:
             - secretRef:
                 name: webdav-credentials
+          startupProbe:
+            tcpSocket: { port: http }
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            tcpSocket: { port: http }
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            tcpSocket: { port: http }
+            periodSeconds: 10
+            timeoutSeconds: 5
           resources:
             requests:
-              cpu: 25m
+              cpu: 10m
               memory: 64Mi
             limits:
               cpu: 500m
               memory: 256Mi
-          livenessProbe:
-            tcpSocket:
-              port: http
-            periodSeconds: 30
-          readinessProbe:
-            tcpSocket:
-              port: http
-            periodSeconds: 10
           volumeMounts:
             - mountPath: /data
               name: webdav-data
@@ -71,6 +71,7 @@ spec:
       volumes:
         - name: webdav-data
           persistentVolumeClaim:
-            claimName: webdav-pvc
+            claimName: webdav-data
         - name: tmp
-          emptyDir: {}
+          emptyDir:
+            sizeLimit: 64Mi

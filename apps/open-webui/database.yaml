@@ -1,0 +1,45 @@
+# kubectl port-forward -n open-webui svc/postgres-rw 25432:5432
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: open-webui-db
+spec:
+  name: open-webui
+  owner: open-webui
+  cluster:
+    name: postgres
+  # vector store for RAG
+  extensions:
+    - name: vector
+      ensure: present
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: postgres
+spec:
+  instances: 1
+
+  storage:
+    size: 2Gi
+
+  resources:
+    requests:
+      cpu: 10m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+  # https://wiki.postgresql.org/wiki/Tuning_Your_PostgreSQL_Server
+  postgresql:
+    parameters:
+      max_connections: '30'
+      shared_buffers: 64MB
+
+  managed:
+    roles:
+      - name: open-webui
+        login: true
+        passwordSecret:
+          name: db-credentials

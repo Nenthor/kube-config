@@ -1,0 +1,74 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: open-webui
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: open-webui
+      app.kubernetes.io/component: open-webui
+  ingress:
+    # web ui & api
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+      ports:
+        - { port: 8080, protocol: TCP }
+  egress:
+    # ollama on the LAN
+    - to:
+        - ipBlock: { cidr: 10.77.20.3/32 }
+      ports:
+        - { port: 11434, protocol: TCP }
+    # search.home.nentwich.dev
+    - to:
+        - ipBlock: { cidr: 10.77.20.201/32 }
+      ports:
+        - { port: 443, protocol: TCP }
+    # auth.nentwich.dev
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik-chart
+      ports:
+        - { port: 8100, protocol: TCP } # ws-nentwich entrypoint
+    # Internet access
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+        - ipBlock:
+            cidr: ::/0
+            except: ['fc00::/7']
+      ports:
+        - { port: 443, protocol: TCP }
+---
+# https://cloudnative-pg.io/docs/1.30/networking
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgres
+spec:
+  podSelector:
+    matchLabels:
+      cnpg.io/cluster: postgres
+  ingress:
+    # postgres-operator
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: postgres-operator
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: cloudnative-pg
+      ports:
+        - { port: 8000, protocol: TCP }
+        # - { port: 5432, protocol: TCP } # TODO: required?
+  egress:
+    # k3s API server
+    - ports:
+        - { port: 6443, protocol: TCP }

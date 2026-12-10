@@ -1,13 +1,22 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-helmCharts:
-  - name: trivy-operator
-    repo: https://aquasecurity.github.io/helm-charts/
-    version: 0.38.1
-    releaseName: trivy-operator
+resources:
+  - namespace.yaml
+  - helm-release.yaml
+  - vex-cache.yaml
+
+configMapGenerator:
+  - name: trivy-ignore
     namespace: trivy-operator
-    includeCRDs: true
-    valuesFile: values.yaml
-    apiVersions:
-      - monitoring.coreos.com/v1
+    files:
+      - .trivyignore.yaml
+    options:
+      disableNameSuffixHash: true
+
+  - name: trivy-operator-policies-config
+    namespace: trivy-operator
+    files:
+      - library.trusted-registries.rego=policies/trusted-registries.rego
+    options:
+      disableNameSuffixHash: true

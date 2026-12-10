@@ -1,0 +1,14 @@
+# https://github.com/dani-garcia/vaultwarden/blob/main/.env.template
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vaultwarden-config
+data:
+  DOMAIN: 'https://vw.home.nentwich.dev'
+  ROCKET_PORT: '8080'
+  DATA_FOLDER: '/data'
+  SIGNUPS_ALLOWED: 'false'
+  SENDS_ALLOWED: 'true'
+  TRASH_AUTO_DELETE_DAYS: '14'
+  IP_HEADER_TRUSTED_PROXIES: 'local' # accepts it from any non global address
+  ICON_SERVICE: 'bitwarden'

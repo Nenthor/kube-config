@@ -1,10 +1,7 @@
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
-  name: crabtrades-route
-  namespace: crabtrades
-  annotations:
-    argocd.argoproj.io/sync-wave: '2'
+  name: crabtrades
 spec:
   entryPoints:
     - ws-nentwich
@@ -12,19 +9,31 @@ spec:
     - kind: Rule
       match: Host(`crabtrades.nentwich.dev`)
       services:
-        - name: crabtrades-service
-          port: 80
-          middlewares:
-            - name: csp-header
-
+        - name: crabtrades
+          port: http
+      middlewares:
+        - name: csp-header
   tls: {}
-
 ---
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
   name: csp-header
-  namespace: crabtrades
 spec:
   headers:
-    contentSecurityPolicy: "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https: wss:; font-src 'self' data:; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;"
+    # TODO: link avatars directly with https://avatars.githubusercontent.com/<username>
+    contentSecurityPolicy: >-
+      default-src 'none';
+      script-src 'self' 'unsafe-inline';
+      style-src 'self' 'unsafe-inline';
+      img-src 'self' https://github.com https://avatars.githubusercontent.com;
+      connect-src 'self';
+      font-src 'self';
+      manifest-src 'self';
+      media-src 'self';
+      frame-src 'self';
+      object-src 'none';
+      base-uri 'self';
+      form-action 'self';
+      frame-ancestors 'none';
+      upgrade-insecure-requests;

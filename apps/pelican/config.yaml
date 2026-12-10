@@ -1,0 +1,35 @@
+# https://pelican.dev/docs/panel/install/#docker-compose
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pelican-panel-config
+data:
+  APP_URL: 'https://gamepanel.nentwich.dev'
+  APP_ENV: production
+  APP_DEBUG: 'false'
+  APP_INSTALLED: 'true'
+  XDG_DATA_HOME: /pelican-data
+  XDG_CONFIG_HOME: /tmp/.config
+
+  # Proxy
+  BEHIND_PROXY: 'true'
+  TRUSTED_PROXIES: '10.42.0.0/16,fd10:42::/56' # from nixos-config
+
+  # Database
+  # - https://github.com/pelican/panel/blob/main/config/database.php#L93
+  DB_CONNECTION: pgsql
+  DB_HOST: postgres-rw.pelican.svc.cluster.local
+  DB_PORT: '5432'
+  DB_DATABASE: pelican
+  DB_USERNAME: pelican
+
+  # Redis
+  # - https://github.com/pelican/panel/blob/main/config/cache.php
+  # - https://github.com/pelican/panel/blob/main/config/session.php
+  # - https://github.com/pelican/panel/blob/main/config/database.php#L137
+  CACHE_STORE: redis
+  SESSION_DRIVER: redis
+  SESSION_SECURE_COOKIE: 'true'
+  QUEUE_CONNECTION: redis
+  REDIS_HOST: redis.pelican.svc.cluster.local
+  REDIS_PORT: '6379'

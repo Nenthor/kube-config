@@ -1,0 +1,46 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: syncthing
+  namespace: traefik
+spec:
+  entryPoints:
+    - ws-home
+  routes:
+    - kind: Rule
+      match: Host(`syncthing.home.nentwich.dev`)
+      middlewares:
+        - name: forward-auth
+      services:
+        - name: syncthing
+          port: https
+          scheme: https
+          serversTransport: insecure-transport
+  tls: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: syncthing
+  namespace: traefik
+spec:
+  type: ClusterIP
+  ports:
+    - name: https
+      port: 8384
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: syncthing
+  namespace: traefik
+  labels:
+    kubernetes.io/service-name: syncthing
+    endpointslice.kubernetes.io/managed-by: flux
+addressType: IPv4
+endpoints:
+  - addresses:
+      - 10.77.20.4
+ports:
+  - name: https
+    port: 8384

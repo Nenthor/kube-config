@@ -1,0 +1,41 @@
+# kubectl port-forward -n forgejo svc/postgres-rw 25432:5432
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: forgejo-db
+spec:
+  name: forgejo
+  owner: forgejo
+  cluster:
+    name: postgres
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: postgres
+spec:
+  instances: 1
+
+  storage:
+    size: 16Gi
+
+  resources:
+    requests:
+      cpu: 10m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+  # https://wiki.postgresql.org/wiki/Tuning_Your_PostgreSQL_Server
+  postgresql:
+    parameters:
+      max_connections: '30'
+      shared_buffers: 64MB
+
+  managed:
+    roles:
+      - name: forgejo
+        login: true
+        passwordSecret:
+          name: db-credentials

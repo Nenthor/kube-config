@@ -1,9 +1,0 @@
-global:
-  priorityClassName: infra-critical
-
-crds:
-  enabled: true
-  keep: true
-
-dns01RecursiveNameserversOnly: false
-dns01RecursiveNameservers: '1.1.1.1:53,1.0.0.1:53'

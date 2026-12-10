@@ -1,14 +1,12 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: portfolio-service
-  namespace: portfolio
-  annotations:
-    argocd.argoproj.io/sync-wave: '1'
+  name: portfolio
 spec:
+  type: ClusterIP
   selector:
-    app: portfolio-app
+    app: portfolio
   ports:
-    - protocol: TCP
+    - name: http
       port: 80
-      targetPort: 8080
+      targetPort: http

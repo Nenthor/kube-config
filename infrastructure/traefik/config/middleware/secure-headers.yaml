@@ -1,0 +1,48 @@
+# https://doc.traefik.io/traefik/reference/routing-configuration/http/middlewares/headers/
+# https://secure-headers-project.owasp.org/index/
+# verify with: https://developer.mozilla.org/en-US/observatory
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: secure-headers
+  namespace: traefik
+spec:
+  headers:
+    customResponseHeaders:
+      Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+      X-Frame-Options: SAMEORIGIN
+      X-Content-Type-Options: nosniff
+      X-Permitted-Cross-Domain-Policies: none
+      Referrer-Policy: same-origin
+      Cross-Origin-Opener-Policy: same-origin-allow-popups
+      Cross-Origin-Resource-Policy: same-site
+      X-DNS-Prefetch-Control: off
+      X-Robots-Tag: 'noindex, nofollow, noarchive, nosnippet, notranslate, noimageindex, noai, noimageai'
+      Permissions-Policy: >-
+        accelerometer=(), autoplay=(self), bluetooth=(), browsing-topics=(), camera=(self),
+        display-capture=(self), fullscreen=(self), geolocation=(), gyroscope=(), hid=(),
+        idle-detection=(), magnetometer=(), microphone=(), midi=(), payment=(),
+        picture-in-picture=(self), publickey-credentials-get=(self), screen-wake-lock=(self),
+        serial=(), usb=(), xr-spatial-tracking=()
+
+      Server: ''
+      Powered-By: ''
+      X-Powered-By: ''
+      X-Server-Powered-By: ''
+      SourceMap: ''
+      X-SourceMap: ''
+      X-SourceFiles: ''
+      X-Redirect-By: ''
+      X-Generator: ''
+      X-Generated-By: ''
+      X-Php-Version: ''
+      Product: ''
+      Host-Header: ''
+      X-Mod-Pagespeed: ''
+      X-Page-Speed: ''
+      X-Nextjs-Matched-Path: ''
+      X-Nextjs-Page: ''
+      X-Nextjs-Cache: ''
+      X-Nextjs-Redirect: ''
+      X-Kubernetes-PF-FlowSchema-UI: ''
+      X-Kubernetes-PF-PriorityLevel-UID: ''

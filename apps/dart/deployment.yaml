@@ -1,48 +1,67 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: dart-app
-  namespace: dart
-  annotations:
-    argocd.argoproj.io/sync-wave: '0'
+  name: dart
 spec:
-  replicas: 1
   selector:
     matchLabels:
-      app: dart-app
+      app: dart
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   template:
     metadata:
       labels:
-        app: dart-app
+        app: dart
     spec:
-      automountServiceAccountToken: false
       securityContext:
+        runAsNonRoot: true
+        runAsGroup: 1000
+        runAsUser: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
       containers:
-        - name: dart-container
+        - name: dart
           image: git.nentwich.dev/nentwich/dart:1.0.0
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ['ALL']
-              add: ['NET_BIND_SERVICE', 'CHOWN', 'SETUID', 'SETGID']
           ports:
-            - containerPort: 80
+            - name: http
+              containerPort: 8080
           env:
             - name: PORT
-              value: '80'
+              value: '8080'
+          startupProbe:
+            httpGet: { port: http }
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            tcpSocket: { port: http }
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet: { port: http }
+            periodSeconds: 10
+            timeoutSeconds: 5
           resources:
             requests:
               cpu: 10m
-              memory: 128Mi
+              memory: 64Mi
             limits:
-              cpu: 300m
-              memory: 256Mi
+              cpu: 500m
+              memory: 128Mi
           volumeMounts:
             - mountPath: /tmp
               name: tmp
       volumes:
         - name: tmp
-          emptyDir: {}
+          emptyDir:
+            sizeLimit: 64Mi

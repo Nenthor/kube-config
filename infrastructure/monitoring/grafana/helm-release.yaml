@@ -1,0 +1,125 @@
+# docs: https://github.com/grafana-community/helm-charts/blob/main/charts/grafana/README.md
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: grafana
+  namespace: flux-system
+spec:
+  interval: 6h
+  url: oci://dhi.io/grafana-chart
+  ref:
+    tag: 14.7.0
+  secretRef:
+    name: registry-credentials
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: grafana
+  namespace: monitoring
+spec:
+  interval: 1h
+  releaseName: grafana
+  chartRef:
+    kind: OCIRepository
+    name: grafana
+    namespace: flux-system
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
+  # https://github.com/grafana-community/helm-charts/blob/main/charts/grafana/values.yaml
+  values:
+    fullnameOverride: grafana
+    priorityClassName: 'system-cluster-critical'
+    automountServiceAccountToken: false
+
+    admin:
+      existingSecret: 'grafana-admin-secret'
+
+    # TODO: add traefik ingress
+    ingress:
+      enabled: false
+
+    # TODO: add network policy
+    networkPolicy:
+      enabled: false
+
+    resources:
+      requests:
+        cpu: 50m
+        memory: 512Mi
+      limits:
+        cpu: 100m
+        memory: 1Gi
+
+    datasources:
+      datasources.yaml:
+        apiVersion: 1
+        datasources:
+          - name: VictoriaMetrics
+            uid: victoria-metrics
+            type: prometheus
+            url: http://vmsingle-victoria-metrics:8428
+            access: proxy
+            isDefault: true
+
+    dashboardProviders:
+      dashboardproviders.yaml:
+        apiVersion: 1
+        providers:
+          - name: default
+            orgId: 1
+            folder: ''
+            type: file
+            disableDeletion: true
+            updateIntervalSeconds: 300
+            options:
+              path: /var/lib/grafana/dashboards/default
+
+    dashboardsConfigMaps:
+      default: grafana-dashboards-default
+
+    # https://github.com/grafana/grafana/blob/main/conf/defaults.ini
+    grafana.ini:
+      database:
+        high_availability: false # single instance
+        wal: true
+      analytics:
+        reporting_enabled: false
+        check_for_updates: false
+        check_for_plugin_updates: false
+        feedback_links_enabled: false
+      security:
+        content_security_policy: true
+        disable_gravatar: true
+      snapshots:
+        enabled: false
+        external_enabled: false
+      log:
+        mode: console
+        level: warn
+      unified_alerting:
+        enabled: false
+      recording_rules:
+        enabled: false
+      news:
+        news_feed_enabled: false
+      query_history:
+        enabled: false
+      metrics:
+        enabled: false
+      plugins:
+        preinstall_disabled: true
+        plugin_admin_enabled: false
+      support_bundles:
+        enabled: false
+      public_dashboards:
+        enabled: false
+      cloud_migration:
+        enabled: false
+      provisioning:
+        enabled: false

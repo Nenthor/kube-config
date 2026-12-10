@@ -19,19 +19,51 @@
     "minimumReleaseAge": null
   },
 
+  "flux": {
+    "description": "Scan Flux resources",
+    "managerFilePatterns": ["/\\.ya?ml$/"]
+  },
+
+  "kubernetes": {
+    "description": "Scan the Trivy VEX CronJob",
+    "managerFilePatterns": ["/vex-cache\\.yaml$/"]
+  },
+
   "helm-values": {
     "description": "Scan values.yaml files",
     "managerFilePatterns": ["/(^|/)values-.+\\.ya?ml$/"]
   },
 
-  "argocd": {
-    "description": "Scan Argo CD Applications",
-    "managerFilePatterns": ["/^bootstrap/.+\\.ya?ml$/"]
-  },
+  "customManagers": [
+    {
+      "description": "Custom renovate update",
+      "customType": "regex",
+      "managerFilePatterns": ["/\\.sh$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[A-Z_]+=\"(?<currentValue>[^\"]+)\""
+      ]
+    },
+    {
+      "description": "Flux controller images",
+      "customType": "regex",
+      "managerFilePatterns": ["/^bootstrap/flux-instance\\.yaml$/"],
+      "matchStrings": [
+        "value: (?<depName>dhi\\.io/[^:]+):(?<currentValue>[^@\\s]+)(@(?<currentDigest>\\S+))?"
+      ],
+      "datasourceTemplate": "docker",
+      "autoReplaceStringTemplate": "value: {{{depName}}}:{{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}"
+    }
+  ],
 
   "hostRules": [
     {
       "matchHost": "docker.io",
+      "username": "{{ secrets.DOCKERHUB_USERNAME }}",
+      "password": "{{ secrets.DOCKERHUB_TOKEN }}"
+    },
+    {
+      "description": "Docker Hardened Images (same Docker Hub account)",
+      "matchHost": "dhi.io",
       "username": "{{ secrets.DOCKERHUB_USERNAME }}",
       "password": "{{ secrets.DOCKERHUB_TOKEN }}"
     }
@@ -52,25 +84,11 @@
       "automerge": true
     },
     {
-      "description": "Disable automerge for Argo CD for minor and major updates.",
-      "matchPackageNames": ["/argoproj/argo-cd/"],
+      "description": "Flux: update minor and major versions together, after manual review.",
+      "matchPackageNames": ["/flux-operator/", "/fluxcd-/"],
       "matchUpdateTypes": ["minor", "major"],
+      "groupName": "flux",
       "automerge": false
-    },
-    {
-      "description": "git.nentwich.dev images are owned by argocd-image-updater",
-      "matchPackageNames": ["git.nentwich.dev/**"],
-      "enabled": false
-    },
-    {
-      "description": "The Forgejo chart appends -rootless after the tag, so a digest inside the tag breaks the image reference",
-      "matchPackageNames": ["code.forgejo.org/forgejo/forgejo"],
-      "pinDigests": false
-    },
-    {
-      "description": "Semver pre-releases (beta38 → rc.2 → 1.0.0), not Docker compatibility suffixes",
-      "matchPackageNames": ["ghcr.io/pelican/panel"],
-      "versioning": "semver"
     }
   ]
 }

@@ -1,56 +1,72 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: portfolio-app
-  namespace: portfolio
-  annotations:
-    argocd.argoproj.io/sync-wave: '0'
+  name: portfolio
 spec:
-  replicas: 1
   selector:
     matchLabels:
-      app: portfolio-app
+      app: portfolio
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   template:
     metadata:
       labels:
-        app: portfolio-app
+        app: portfolio
     spec:
-      automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
-        runAsUser: 101
         runAsGroup: 101
+        runAsUser: 101
+        fsGroup: 101
+        fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
       containers:
-        - name: portfolio-container
-          image: git.nentwich.dev/nentwich/portfolio:1.0.0
+        - name: portfolio
+          image: git.nentwich.dev/nentwich/portfolio:1.3.8
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ['ALL']
           ports:
-            - containerPort: 8080
+            - name: http
+              containerPort: 8080
           env:
             - name: PORT
               value: '8080'
-          volumeMounts:
-            - name: tmp
-              mountPath: /tmp
-            - name: conf-d
-              mountPath: /etc/nginx/conf.d
+          startupProbe:
+            httpGet: { port: http }
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            tcpSocket: { port: http }
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet: { port: http }
+            periodSeconds: 10
+            timeoutSeconds: 5
           resources:
             requests:
               cpu: 10m
-              memory: 32Mi
+              memory: 16Mi
             limits:
-              cpu: 300m
-              memory: 128Mi
+              cpu: 500m
+              memory: 64Mi
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /etc/nginx/conf.d
+              name: conf-d
       volumes:
         - name: tmp
           emptyDir:
-            sizeLimit: 16Mi
+            sizeLimit: 64Mi
         - name: conf-d
           emptyDir:
             sizeLimit: 1Mi

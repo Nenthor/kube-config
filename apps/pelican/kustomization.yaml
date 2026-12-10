@@ -1,15 +1,14 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+
 resources:
+  - db-credentials.sops.yaml
+  - panel-credentials.sops.yaml
+  - database.yaml
   - redis.yaml
-  - redis-networkpolicy.yaml
-  - panel.yaml
-  - panel-credentials.yaml
-  - panel-storage.yaml
+  - config.yaml
+  - pvc.yaml
+  - pelican-panel.yaml
+  - service.yaml
   - ingress-route.yaml
-  - wings.yaml
-images:
-  - name: redis
-    newTag: 8.12.1-alpine@sha256:87c61606a75b9881ae72965b6c1e3a6d676294877cad108035812c34b06b7434
-  - name: ghcr.io/pelican/panel
-    newTag: 1.0.0-rc.2
+  - network-policy.yaml

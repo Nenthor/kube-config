@@ -1,14 +1,10 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-helmCharts:
-  - name: open-webui
-    repo: https://helm.openwebui.com/
-    version: 18.0.0
-    releaseName: open-webui
-    namespace: open-webui
-    valuesFile: values.yaml
-
 resources:
-  - ingress-route.yaml
-  - db-secret.yaml
+  - db-credentials.sops.yaml
+  - webui-credentials.sops.yaml
+  - database.yaml
+  - helm-release.yaml
+  - ingress-route-middleware.yaml
+  - network-policy.yaml

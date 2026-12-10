@@ -2,4 +2,7 @@
 /*secret*.yaml
 /*secret*.yml
 charts/
+*.agekey
 /LEGACY
+/bootstrapOLD
+/nix-config-main

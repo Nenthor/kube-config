@@ -1,0 +1,133 @@
+# docs: https://docs.victoriametrics.com/helm/victoria-metrics-single/
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: victoria-metrics-single
+  namespace: flux-system
+spec:
+  interval: 6h
+  url: oci://ghcr.io/victoriametrics/helm-charts/victoria-metrics-single
+  ref:
+    tag: 0.52.0
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: victoria-metrics-single
+  namespace: monitoring
+spec:
+  interval: 1h
+  releaseName: victoria-metrics-single
+  chartRef:
+    kind: OCIRepository
+    name: victoria-metrics-single
+    namespace: flux-system
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
+  # https://github.com/VictoriaMetrics/helm-charts/blob/master/charts/victoria-metrics-single/values.yaml
+  values:
+    fullnameOverride: victoria-metrics
+    useLegacyNaming: false
+
+    # TODO: add network policy
+    networkPolicy:
+      enabled: false
+
+    server:
+      mode: deployment
+      priorityClassName: 'system-cluster-critical'
+      deployment:
+        spec:
+          revisionHistoryLimit: 0
+      image:
+        repository: docker.io/victoriametrics/victoria-metrics
+        tag: 'v1.157.0-scratch@sha256:959e4c1c8551bd689f26c0f949e206c7869b0a768e470a2f5051ec1b96fdb1a6'
+      retentionPeriod: 100y # keep on data hoarding!
+      persistentVolume:
+        size: 10Gi # not enforced
+      resources:
+        requests:
+          cpu: 20m
+          memory: 256Mi
+        limits:
+          cpu: 100m
+          memory: 512Mi
+      extraArgs:
+        promscrape.configCheckInterval: 1m
+      http:
+        - name: http
+          value: :8428
+          primary: true
+      # TODO: enable traefik ingress
+      ingress:
+        enabled: false
+
+      securityContext:
+        enabled: true
+        privileged: false
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: [ALL]
+      podSecurityContext:
+        enabled: true
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+
+      scrape:
+        enabled: true
+        config:
+          global:
+            scrape_interval: 15s
+          scrape_configs:
+            # cpu and memory per container
+            - job_name: kubernetes-nodes-resource
+              scrape_interval: 5s
+              scheme: https
+              metrics_path: /metrics/resource
+              tls_config:
+                ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+              bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+              kubernetes_sd_configs:
+                - role: node
+              metric_relabel_configs:
+                - source_labels: [__name__]
+                  action: keep
+                  regex: container_cpu_usage_seconds_total|container_memory_working_set_bytes
+            # free space of persistent volumes
+            - job_name: kubernetes-nodes-kubelet
+              scrape_interval: 1m
+              scheme: https
+              metrics_path: /metrics
+              tls_config:
+                ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+              bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+              kubernetes_sd_configs:
+                - role: node
+              metric_relabel_configs:
+                - source_labels: [__name__]
+                  action: keep
+                  regex: kubelet_volume_stats_available_bytes
+            # node capacity and pod restarts
+            - job_name: kube-state-metrics
+              scrape_interval: 30s
+              static_configs:
+                - targets: ['kube-state-metrics.monitoring:8080']
+            # CVEs and other findings from trivy
+            - job_name: trivy-operator
+              scrape_interval: 1m
+              static_configs:
+                - targets: ['trivy-operator.trivy-operator:8080']
+              metric_relabel_configs:
+                - source_labels: [__name__]
+                  action: keep
+                  regex: trivy_.*

@@ -1,0 +1,162 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: trivy-operator
+  namespace: flux-system
+spec:
+  interval: 6h
+  url: oci://dhi.io/trivy-operator-chart
+  ref:
+    tag: 0.38.1
+  secretRef:
+    name: registry-credentials
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: trivy-operator
+  namespace: trivy-operator
+spec:
+  interval: 1h
+  releaseName: trivy-operator
+  chartRef:
+    kind: OCIRepository
+    name: trivy-operator
+    namespace: flux-system
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
+  # https://github.com/aquasecurity/trivy-operator/blob/main/deploy/helm/values.yaml
+  values:
+    fullnameOverride: trivy-operator
+    priorityClassName: cluster-essential
+
+    operator:
+      builtInTrivyServer: true
+      scanJobsConcurrentLimit: 3
+
+      privateRegistryScanSecretsNames:
+        flux-system: registry-credentials
+
+      # enable metrics
+      metricsVulnIdEnabled: true
+      metricsExposedSecretInfo: true
+      metricsConfigAuditInfo: true
+      metricsRbacAssessmentInfo: true
+      metricsInfraAssessmentInfo: true
+      metricsImageInfo: true
+      metricsClusterComplianceInfo: true
+
+    resources:
+      requests:
+        cpu: 10m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+
+    podSecurityContext:
+      runAsNonRoot: true
+      runAsGroup: 10001
+      runAsUser: 10001
+
+    securityContext:
+      runAsUser: 10001
+      runAsGroup: 10001
+      seccompProfile:
+        type: RuntimeDefault
+
+    trivyOperator:
+      scanJobPodTemplatePodSecurityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+
+      # VEX data from vex-cache.yaml
+      scanJobCustomVolumes:
+        - name: trivy-cache
+          emptyDir: {}
+        - name: trivy-vex
+          persistentVolumeClaim:
+            claimName: data-trivy-server-0
+        - name: trivy-vex-config
+          configMap:
+            name: trivy-vex-config
+        # .trivyignore.yaml via kustomization.yaml configMapGenerator
+        - name: trivy-ignore
+          configMap:
+            name: trivy-ignore
+      scanJobCustomVolumesMount:
+        - name: trivy-cache
+          mountPath: /trivy-cache
+        - name: trivy-vex
+          mountPath: /trivy-cache/vex
+          subPath: vex
+          readOnly: true
+        - name: trivy-vex-config
+          mountPath: /home/nonroot/.trivy/vex
+          readOnly: true
+        - name: trivy-ignore
+          mountPath: /etc/trivy-ignore
+          readOnly: true
+
+    trivy:
+      priorityClassName: 'cluster-essential'
+
+      server:
+        # merged with chart defaults (runAsUser/fsGroup 65534, runAsNonRoot)
+        podSecurityContext:
+          seccompProfile:
+            type: RuntimeDefault
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
+      imageScanCacheDir: /trivy-cache
+      configFile:
+        ignorefile: /etc/trivy-ignore/.trivyignore.yaml
+        vulnerability:
+          vex:
+            - repo
+          skip-vex-repo-update: true # updated by vex-cache.yaml
+          # workaround for https://github.com/aquasecurity/trivy-operator/issues/3022
+          severity-source:
+            - nvd
+            - redhat
+            - redhat-oval
+            - debian
+            - ubuntu
+            - alpine
+            - amazon
+            - oracle-oval
+            - suse-cvrf
+            - photon
+            - arch-linux
+            - alma
+            - rocky
+            - cbl-mariner
+            - azure
+            - ruby-advisory-db
+            - php-security-advisories
+            - nodejs-security-wg
+            - ghsa
+            - glad
+            - osv
+            - k8s
+            - wolfi
+            - chainguard
+            - bitnami
+            - govulndb
+            - julia
+      externalRegoPoliciesEnabled: false
+      useBuiltinRegoPolicies: 'true'
+      useEmbeddedRegoPolicies: 'false'
+      storageClassName: local-path-cache
+      storageSize: 5Gi
+      skipFiles: /etc/ssl/private/ssl-cert-snakeoil.key # Debian ssl-cert placeholder key

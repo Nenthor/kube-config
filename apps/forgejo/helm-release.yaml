@@ -1,0 +1,138 @@
+# https://forgejo.org/docs/latest/
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: forgejo
+spec:
+  interval: 6h
+  url: oci://code.forgejo.org/forgejo-helm/forgejo
+  ref:
+    tag: 17.3.2
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: forgejo
+spec:
+  interval: 1h
+  releaseName: forgejo
+  chartRef:
+    kind: OCIRepository
+    name: forgejo
+  # https://code.forgejo.org/forgejo-helm/forgejo-helm/src/branch/main/values.yaml
+  values:
+    image:
+      registry: code.forgejo.org
+      repository: forgejo/forgejo
+      tag: 17.0.1-rootless
+
+    podSecurityContext:
+      fsGroup: 1000
+      seccompProfile:
+        type: RuntimeDefault
+
+    containerSecurityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: ['ALL']
+      privileged: false
+      readOnlyRootFilesystem: true
+      runAsGroup: 1000
+      runAsNonRoot: true
+      runAsUser: 1000
+
+    service:
+      http:
+        type: ClusterIP
+        port: 3000
+      ssh:
+        # exposed via traefik entrypoint ssh-forgejo
+        type: ClusterIP
+        port: 22
+
+    ingress:
+      enabled: true
+      className: traefik
+      annotations:
+        traefik.ingress.kubernetes.io/router.entrypoints: ws-nentwich
+        traefik.ingress.kubernetes.io/router.tls: 'true'
+        traefik.ingress.kubernetes.io/router.middlewares: forgejo-csp-header@kubernetescrd
+      hosts:
+        - host: git.nentwich.dev
+          paths:
+            - path: /
+              pathType: Prefix
+              port: http
+      tls: []
+
+    resources:
+      requests:
+        cpu: 25m
+        memory: 256Mi
+      limits:
+        cpu: 1000m
+        memory: 512Mi
+
+    persistence:
+      claimName: forgejo-data
+      size: 16Gi
+
+    checkDeprecation: false
+
+    signing:
+      enabled: true
+      ssh:
+        existingSecret: signing-secret
+
+    gitea:
+      config:
+        APP_NAME: 'Forgejo'
+
+        database:
+          DB_TYPE: postgres
+          HOST: postgres-rw.forgejo.svc.cluster.local:5432
+          NAME: forgejo
+
+        server:
+          ROOT_URL: 'https://git.nentwich.dev'
+          SSH_LISTEN_PORT: 2222
+          SSH_SERVER_USE_PROXY_PROTOCOL: 'true'
+
+        security:
+          REVERSE_PROXY_TRUSTED_PROXIES: '10.0.0.0/8,fc00::/7'
+
+        service:
+          DISABLE_REGISTRATION: 'true'
+
+        actions:
+          ENABLED: 'true'
+
+        webhook:
+          ALLOWED_HOST_LIST: external
+
+        repository.signing:
+          FORMAT: ssh
+          SIGNING_KEY: /data/git/.ssh-signing/key.pub
+          SIGNING_NAME: 'Forgejo'
+          SIGNING_EMAIL: 'forgejo@nentwich.dev'
+          MERGES: always
+          CRUD_ACTIONS: always
+          DEFAULT_TRUST_MODEL: collaborator
+
+      admin:
+        username: '' # delete the default admin user
+
+      additionalConfigFromEnvs:
+        - name: FORGEJO__DATABASE__USER
+          valueFrom:
+            secretKeyRef:
+              name: db-credentials
+              key: username
+        - name: FORGEJO__DATABASE__PASSWD
+          valueFrom:
+            secretKeyRef:
+              name: db-credentials
+              key: password

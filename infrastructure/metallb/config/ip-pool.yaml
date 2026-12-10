@@ -1,0 +1,9 @@
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: ip-pool
+  namespace: metallb
+spec:
+  addresses:
+    - 10.77.70.100-10.77.70.199
+    - fd1a:10:77:70::100-fd1a:10:77:70::199

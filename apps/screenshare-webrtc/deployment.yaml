@@ -1,47 +1,67 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: screenshare-webrtc-app
-  namespace: screenshare-webrtc
-  annotations:
-    argocd.argoproj.io/sync-wave: '0'
+  name: screenshare-webrtc
 spec:
-  replicas: 1
   selector:
     matchLabels:
-      app: screenshare-webrtc-app
+      app: screenshare-webrtc
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   template:
     metadata:
       labels:
-        app: screenshare-webrtc-app
+        app: screenshare-webrtc
     spec:
-      automountServiceAccountToken: false
       securityContext:
+        runAsNonRoot: true
+        runAsUser: 100 # TODO: fix it so Dockerfile pins IDS
+        runAsGroup: 101
+        fsGroup: 101
+        fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
       containers:
-        - name: screenshare-webrtc-container
-          image: git.nentwich.dev/nentwich/screenshare-webrtc:0.0.2
+        - name: screenshare-webrtc
+          image: git.nentwich.dev/nentwich/screenshare-webrtc:1.1.0
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ['ALL']
           ports:
-            - containerPort: 8000
+            - name: http
+              containerPort: 8080
           env:
             - name: PORT
-              value: '8000'
+              value: '8080'
+          startupProbe:
+            httpGet: { port: http }
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            tcpSocket: { port: http }
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet: { port: http }
+            periodSeconds: 10
+            timeoutSeconds: 5
           resources:
             requests:
               cpu: 10m
               memory: 64Mi
             limits:
-              cpu: 300m
-              memory: 256Mi
+              cpu: 500m
+              memory: 128Mi
           volumeMounts:
             - mountPath: /tmp
               name: tmp
       volumes:
         - name: tmp
-          emptyDir: {}
+          emptyDir:
+            sizeLimit: 64Mi

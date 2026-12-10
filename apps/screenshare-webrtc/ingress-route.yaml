@@ -1,10 +1,7 @@
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
-  name: screenshare-webrtc-route
-  namespace: screenshare-webrtc
-  annotations:
-    argocd.argoproj.io/sync-wave: '2'
+  name: screenshare-webrtc
 spec:
   entryPoints:
     - ws-nentwich
@@ -12,19 +9,28 @@ spec:
     - kind: Rule
       match: Host(`screenshare.nentwich.dev`)
       services:
-        - name: screenshare-webrtc-service
-          port: 80
-          middlewares:
-            - name: csp-header
-
+        - name: screenshare-webrtc
+          port: http
+      middlewares:
+        - name: csp-header
   tls: {}
-
 ---
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
   name: csp-header
-  namespace: screenshare-webrtc
 spec:
   headers:
-    contentSecurityPolicy: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https:; connect-src 'self' https: wss:; font-src 'self' data:; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;"
+    contentSecurityPolicy: >-
+      default-src 'none';
+      script-src 'self';
+      style-src 'self';
+      img-src 'self' data:;
+      connect-src 'self' wss://screenshare.nentwich.dev;
+      font-src 'self';
+      manifest-src 'self';
+      object-src 'none';
+      base-uri 'self';
+      form-action 'none';
+      frame-ancestors 'none';
+      upgrade-insecure-requests;

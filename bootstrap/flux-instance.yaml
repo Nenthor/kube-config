@@ -1,0 +1,104 @@
+# https://fluxoperator.dev/docs/crd/fluxinstance/
+apiVersion: fluxcd.controlplane.io/v1
+kind: FluxInstance
+metadata:
+  name: flux
+  namespace: flux-system
+  annotations:
+    fluxcd.controlplane.io/reconcile: 'enabled'
+    fluxcd.controlplane.io/reconcileEvery: '1h'
+    fluxcd.controlplane.io/reconcileTimeout: '5m'
+spec:
+  distribution:
+    version: '2.10.x'
+    registry: ghcr.io/fluxcd
+    imagePullSecret: registry-credentials
+  components:
+    - source-controller
+    - kustomize-controller
+    - helm-controller
+    - notification-controller
+    # - image-reflector-controller
+    # - image-automation-controller
+  cluster:
+    type: kubernetes
+    size: small
+  sync:
+    kind: GitRepository
+    url: https://github.com/Nenthor/kube-config.git
+    ref: refs/heads/nix-kube
+    path: bootstrap
+  kustomize:
+    patches:
+      - target:
+          kind: Kustomization
+          name: flux-system
+        patch: |
+          - op: add
+            path: /spec/decryption
+            value:
+              provider: sops
+              secretRef:
+                name: sops-age
+      # DHI images
+      - target:
+          kind: Deployment
+          name: source-controller
+        patch: |
+          - op: replace
+            path: /spec/template/spec/containers/0/image
+            value: dhi.io/fluxcd-source-controller:1.10.2
+      - target:
+          kind: Deployment
+          name: kustomize-controller
+        patch: |
+          - op: replace
+            path: /spec/template/spec/containers/0/image
+            value: dhi.io/fluxcd-kustomize-controller:1.10.2
+      - target:
+          kind: Deployment
+          name: helm-controller
+        patch: |
+          - op: replace
+            path: /spec/template/spec/containers/0/image
+            value: dhi.io/fluxcd-helm-controller:1.7.2
+      - target:
+          kind: Deployment
+          name: notification-controller
+        patch: |
+          - op: replace
+            path: /spec/template/spec/containers/0/image
+            value: dhi.io/fluxcd-notification-controller:1.10.1
+      # DHI nonroot user
+      - target:
+          kind: Deployment
+        patch: |
+          - op: add
+            path: /spec/template/spec/containers/0/securityContext/runAsUser
+            value: 65532
+          - op: add
+            path: /spec/template/spec/containers/0/securityContext/runAsGroup
+            value: 65532
+      # set resources
+      - target:
+          kind: Deployment
+        patch: |
+          - op: add
+            path: /spec/template/spec/containers/0/resources/requests/memory
+            value: 128Mi
+      - target:
+          kind: ResourceQuota
+          name: critical-pods-flux-system
+        patch: |
+          - op: add
+            path: /spec/hard/requests.cpu
+            value: '1'
+          - op: add
+            path: /spec/hard/requests.memory
+            value: 1Gi
+          - op: add
+            path: /spec/hard/limits.cpu
+            value: '5'
+          - op: add
+            path: /spec/hard/limits.memory
+            value: 3Gi

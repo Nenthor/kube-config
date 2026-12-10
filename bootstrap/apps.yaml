@@ -1,47 +1,93 @@
-apiVersion: argoproj.io/v1alpha1
-kind: ApplicationSet
+# https://fluxoperator.dev/docs/crd/resourceset/
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
 metadata:
-  name: apps-applications
-  namespace: argocd
-  annotations:
-    argocd.argoproj.io/sync-wave: '2' # runs after infrastructure
+  name: apps
+  namespace: flux-system
 spec:
-  generators:
-    - git:
-        repoURL: git@github.com:Nenthor/kube-config.git
-        revision: HEAD
-        requeueAfterSeconds: 86400
-        directories:
-          - path: apps/*
-  template:
-    metadata:
-      name: 'app-{{path.basename}}'
-      annotations:
-        # allowed image to update.
-        # It allows:    0.0.1 -> 0.0.2; 0.1.0 -> 0.2.0; 1.1.0 -> 1.2.0
-        # It restricts: 1.0.0 -> 2.0.0
-        argocd-image-updater.argoproj.io/image-list: 'app-image=git.nentwich.dev/nentwich/{{path.basename}}:0.x || 1.x'
-
-        # check for update
-        argocd-image-updater.argoproj.io/app-image.update-strategy: semver
-
-        # write back new version
-        argocd-image-updater.argoproj.io/write-back-method: git
-        argocd-image-updater.argoproj.io/write-back-target: kustomization
-        argocd-image-updater.argoproj.io/git-branch: main
-    spec:
-      project: apps
-      source:
-        repoURL: git@github.com:Nenthor/kube-config.git
-        targetRevision: HEAD
-        path: '{{path}}'
-      destination:
-        server: https://kubernetes.default.svc
-        namespace: '{{path.basename}}'
-      syncPolicy:
-        syncOptions:
-          - CreateNamespace=true
-          - ServerSideApply=true
-        automated:
-          prune: true
-          selfHeal: true
+  dependsOn:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSet
+      name: infrastructure
+      namespace: flux-system
+      ready: true
+  wait: true
+  inputs:
+    - name: crabtrades
+    - name: dart
+    - name: forgejo
+    - name: homepage
+    - name: open-webui
+    - name: pelican
+    - name: portfolio
+    - name: screenshare-webrtc
+    - name: vaultwarden
+    - name: webdav
+  resources:
+    - apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: << inputs.name >>
+        labels:
+          pod-security.kubernetes.io/enforce: restricted
+          pod-security.kubernetes.io/warn: restricted
+    - apiVersion: networking.k8s.io/v1
+      kind: NetworkPolicy
+      metadata:
+        name: default-policy
+        namespace: << inputs.name >>
+      spec:
+        podSelector: {}
+        ingress:
+          - from:
+              - podSelector: {}
+        egress:
+          - to:
+              - podSelector: {}
+          - to:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: kube-system
+                podSelector:
+                  matchLabels:
+                    k8s-app: kube-dns
+            ports:
+              - { port: 53, protocol: UDP }
+              - { port: 53, protocol: TCP }
+    - apiVersion: v1
+      kind: ServiceAccount
+      metadata:
+        name: default
+        namespace: << inputs.name >>
+      automountServiceAccountToken: false
+    - apiVersion: v1
+      kind: LimitRange
+      metadata:
+        name: defaults
+        namespace: << inputs.name >>
+      spec:
+        limits:
+          - type: Container
+            defaultRequest:
+              cpu: 10m
+              memory: 64Mi
+            default:
+              cpu: 500m
+              memory: 256Mi
+    - apiVersion: kustomize.toolkit.fluxcd.io/v1
+      kind: Kustomization
+      metadata:
+        name: app-<< inputs.name >>
+        namespace: flux-system
+      spec:
+        interval: 1h
+        path: apps/<< inputs.name >>
+        targetNamespace: << inputs.name >>
+        prune: true
+        sourceRef:
+          kind: GitRepository
+          name: flux-system
+        decryption:
+          provider: sops
+          secretRef:
+            name: sops-age
