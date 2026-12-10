@@ -75,7 +75,7 @@ spec:
         storageClass:
           create: true
           defaultClass: true
-          defaultVolumeType: hostPath
+          defaultVolumeType: local
           reclaimPolicy: Retain
           volumeBindingMode: WaitForFirstConsumer
           pathPattern: '{{ .PVC.Namespace }}/{{ .PVC.Name }}/'
@@ -87,7 +87,7 @@ spec:
         storageClass:
           create: true
           defaultClass: false
-          defaultVolumeType: hostPath
+          defaultVolumeType: local
           reclaimPolicy: Delete
           volumeBindingMode: WaitForFirstConsumer
           pathPattern: '{{ .PVC.Namespace }}/{{ .PVC.Name }}/'
