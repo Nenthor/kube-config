@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: robots-txt
+spec:
+  selector:
+    matchLabels:
+      app: robots-txt
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: robots-txt
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsGroup: 65532
+        runAsUser: 65532
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: robots-txt
+          image: dhi.io/caddy:2.11.9
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ['ALL']
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: XDG_CONFIG_HOME
+              value: /tmp/config
+            - name: XDG_DATA_HOME
+              value: /tmp/data
+          startupProbe:
+            httpGet: { path: /robots.txt, port: http }
+            periodSeconds: 5
+            failureThreshold: 10
+          livenessProbe:
+            tcpSocket: { port: http }
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet: { path: /robots.txt, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          volumeMounts:
+            - name: caddy-config
+              mountPath: /etc/caddy/Caddyfile
+              subPath: Caddyfile
+              readOnly: true
+            - name: caddy-www
+              mountPath: /etc/caddy/www
+              readOnly: true
+            - mountPath: /tmp
+              name: tmp
+      volumes:
+        - name: caddy-config
+          configMap:
+            name: robots-txt-config
+            items:
+              - { key: Caddyfile, path: Caddyfile }
+        - name: caddy-www
+          configMap:
+            name: robots-txt-config
+            items:
+              - { key: robots.txt, path: robots.txt }
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

@@ -1,0 +1,6 @@
+:8080 {
+	handle {
+		root * /etc/caddy/www
+		file_server
+	}
+}

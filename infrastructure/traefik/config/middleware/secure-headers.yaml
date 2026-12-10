@@ -17,7 +17,7 @@ spec:
       Cross-Origin-Opener-Policy: same-origin-allow-popups
       Cross-Origin-Resource-Policy: same-site
       X-DNS-Prefetch-Control: off
-      X-Robots-Tag: 'none,nosnippet,notranslate,noimageindex'
+      X-Robots-Tag: 'noindex, nofollow, noarchive, nosnippet, notranslate, noimageindex, noai, noimageai'
       Permissions-Policy: >-
         accelerometer=(), autoplay=(self), bluetooth=(), browsing-topics=(), camera=(self),
         display-capture=(self), fullscreen=(self), geolocation=(), gyroscope=(), hid=(),
