@@ -3,5 +3,7 @@ kind: Kustomization
 
 resources:
   - certificates
+  - external
   - middleware
+  - transport
   # - robots-txt # TODO: add robots.txt to every path

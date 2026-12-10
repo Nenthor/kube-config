@@ -56,14 +56,10 @@ access_control:
   rules:
     - domain: 'auth.nentwich.dev'
       policy: bypass
-    - domain: 'flux.home.nentwich.dev'
-      subject: 'group:admins' # admin only
-      policy: two_factor
-    - domain: 'flux.home.nentwich.dev'
-      policy: deny
     - domain:
-        - 'nentwich.dev'
-        - '*.nentwich.dev'
+        - 'flux.home.nentwich.dev'
+        - 'syncthing.home.nentwich.dev'
+      subject: 'group:admins' # admin only
       policy: two_factor
 
 session:
