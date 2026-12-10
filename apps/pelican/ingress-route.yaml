@@ -24,7 +24,7 @@ spec:
     - ws-nentwich
   routes:
     - kind: Rule
-      match: Host(`gamepanel-wings.nentwich.dev`)
+      match: Host(`pelican-wings.nentwich.dev`)
       services:
         - name: pelican-wings
           port: http

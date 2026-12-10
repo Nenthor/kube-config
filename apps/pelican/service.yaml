@@ -30,7 +30,7 @@ metadata:
   name: pelican-wings
 spec:
   type: ExternalName
-  externalName: 10.77.20.5
+  externalName: 10.77.80.2
   ports:
     - name: http
       port: 8080
