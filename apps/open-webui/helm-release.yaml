@@ -272,7 +272,7 @@ spec:
       - name: WEB_SEARCH_ENGINE
         value: 'searxng'
       - name: SEARXNG_QUERY_URL
-        value: 'https://search.home.nentwich.dev/search?q=<query>'
+        value: 'http://searxng.searxng.svc.cluster.local/search?q=<query>'
       - name: WEB_SEARCH_RESULT_COUNT
         value: '3'
       - name: WEB_SEARCH_CONCURRENT_REQUESTS

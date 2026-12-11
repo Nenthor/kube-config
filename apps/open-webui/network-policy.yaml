@@ -21,11 +21,16 @@ spec:
         - ipBlock: { cidr: 10.77.20.3/32 }
       ports:
         - { port: 11434, protocol: TCP }
-    # search.home.nentwich.dev
+    # searxng
     - to:
-        - ipBlock: { cidr: 10.77.20.201/32 }
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: searxng
+          podSelector:
+            matchLabels:
+              app: searxng
       ports:
-        - { port: 443, protocol: TCP }
+        - { port: 8080, protocol: TCP }
     # auth.nentwich.dev
     - to:
         - namespaceSelector:

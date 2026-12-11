@@ -67,8 +67,6 @@ helm show chart oci://ghcr.io/grafana-community/helm-charts/loki
 
 Remaining migration work from the legacy Argo CD setup:
 
-- **SearXNG**: add `apps/searxng` (`search.home.nentwich.dev`). Open WebUI already points `SEARXNG_QUERY_URL` at it, so web search is broken until then.
-- **infra-bot**: add `apps/infra-bot` (`git.nentwich.dev/nentwich/infra-bot`) incl. its registry pull secret.
 - **CrowdSec**: add in-cluster CrowdSec (AppSec) and the Traefik `crowdsec-bouncer` plugin + middleware + bouncer key on the HTTPS entrypoints. The gateway side (`gateway/crowdsec-*.yaml`) already exists.
 - **Node metrics** (maybe later): node-exporter for node disk/inode/memory metrics; currently VictoriaMetrics only scrapes kubelet, kube-state-metrics and trivy-operator.
 - **Docs**: update `docs/setup.md` (still references Argo CD and sealed-secrets) and migrate the database, Forgejo runner and Talos setup docs.

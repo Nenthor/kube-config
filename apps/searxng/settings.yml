@@ -1,0 +1,50 @@
+# https://docs.searxng.org/admin/settings/index.html
+use_default_settings:
+  engines:
+    keep_only:
+      - brave
+      - duckduckgo web
+
+general:
+  instance_name: 'home-search'
+  contact_url: false
+  enable_metrics: true # engine stats at /stats
+  debug: false
+
+server:
+  limiter: false
+  public_instance: false
+  image_proxy: true
+
+search:
+  safe_search: 0
+  autocomplete: 'brave'
+  formats:
+    - html
+    - json
+
+categories_as_tabs:
+  general:
+
+ui:
+  static_use_hash: true
+  infinite_scroll: true
+
+# https://docs.searxng.org/admin/settings/settings_outgoing.html
+outgoing:
+  request_timeout: 5.0
+  max_request_timeout: 10.0
+  pool_connections: 20
+  pool_maxsize: 5
+
+# https://docs.searxng.org/dev/engines/engine_overview.html#engine-settings-yml
+engines:
+  - name: brave
+    disabled: false
+    weight: 1.6
+    timeout: 4.0
+
+  - name: duckduckgo web
+    disabled: false
+    weight: 1.5
+    timeout: 4.0
