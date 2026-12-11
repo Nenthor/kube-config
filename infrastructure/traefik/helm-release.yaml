@@ -55,7 +55,16 @@ spec:
         allowCrossNamespace: true
 
     api:
-      dashboard: true # TODO: disable web ui
+      dashboard: true
+
+    ingressRoute:
+      dashboard:
+        enabled: true
+        entryPoints: [ws-home]
+        matchRule: Host(`traefik.home.nentwich.dev`)
+        middlewares:
+          - name: forward-auth
+            namespace: traefik
 
     # https://doc.traefik.io/traefik/reference/routing-configuration/http/tls/tls-options/
     tlsOptions:
