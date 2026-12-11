@@ -36,3 +36,4 @@ spec:
             except: ['fc00::/7']
       ports:
         - { port: 443, protocol: TCP }
+        - { port: 443, protocol: UDP }

@@ -3,8 +3,7 @@ use_default_settings:
   engines:
     keep_only:
       - brave
-      - duckduckgo web
-
+      - duckduckgo
 general:
   instance_name: 'home-search'
   contact_url: false
@@ -18,7 +17,7 @@ server:
 
 search:
   safe_search: 0
-  autocomplete: 'brave'
+  autocomplete: 'duckduckgo'
   formats:
     - html
     - json
@@ -44,7 +43,7 @@ engines:
     weight: 1.6
     timeout: 4.0
 
-  - name: duckduckgo web
+  - name: duckduckgo
     disabled: false
     weight: 1.5
     timeout: 4.0

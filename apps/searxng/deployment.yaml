@@ -47,7 +47,10 @@ spec:
             - secretRef:
                 name: searxng-credentials
           startupProbe:
-            httpGet: { path: /healthz, port: http }
+            httpGet:
+              path: /healthz
+              port: http
+              httpHeaders: [{ name: X-Real-IP, value: 127.0.0.1 }]
             periodSeconds: 5
             failureThreshold: 60
           livenessProbe:
@@ -55,7 +58,10 @@ spec:
             periodSeconds: 30
             timeoutSeconds: 5
           readinessProbe:
-            httpGet: { path: /healthz, port: http }
+            httpGet:
+              path: /healthz
+              port: http
+              httpHeaders: [{ name: X-Real-IP, value: 127.0.0.1 }]
             periodSeconds: 10
             timeoutSeconds: 5
           resources:
@@ -66,20 +72,20 @@ spec:
               cpu: 1000m
               memory: 512Mi
           volumeMounts:
-            - mountPath: /etc/searxng
+            - mountPath: /etc/searxng/settings.yml
+              subPath: settings.yml
               name: config
               readOnly: true
-            - mountPath: /var/cache/searxng
-              name: cache
+            - mountPath: /etc/searxng/limiter.toml
+              subPath: limiter.toml
+              name: config
+              readOnly: true
             - mountPath: /tmp
               name: tmp
       volumes:
         - name: config
           configMap:
             name: searxng-config
-        - name: cache
-          emptyDir:
-            sizeLimit: 256Mi
         - name: tmp
           emptyDir:
-            sizeLimit: 64Mi
+            sizeLimit: 256Mi

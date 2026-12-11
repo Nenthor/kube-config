@@ -12,3 +12,4 @@ configMapGenerator:
   - name: searxng-config
     files:
       - settings.yml
+      - limiter.toml

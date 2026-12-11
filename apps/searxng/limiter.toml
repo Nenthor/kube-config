@@ -1,0 +1,8 @@
+# https://docs.searxng.org/src/searx.botdetection.html
+[botdetection]
+trusted_proxies = [
+  '127.0.0.0/8',
+  '::1',
+  '10.42.0.0/16', # from nixos-config
+  'fd10:42::/56',
+]
