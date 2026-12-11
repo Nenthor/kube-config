@@ -19,6 +19,8 @@ metadata:
 spec:
   interval: 1h
   releaseName: forgejo
+  driftDetection:
+    mode: warn
   chartRef:
     kind: OCIRepository
     name: forgejo

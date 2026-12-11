@@ -21,6 +21,8 @@ metadata:
 spec:
   interval: 1h
   releaseName: victoria-metrics-single
+  driftDetection:
+    mode: warn
   chartRef:
     kind: OCIRepository
     name: victoria-metrics-single

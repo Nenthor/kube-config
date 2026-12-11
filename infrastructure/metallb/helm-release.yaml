@@ -21,6 +21,8 @@ metadata:
 spec:
   interval: 1h
   releaseName: metallb
+  driftDetection:
+    mode: warn
   chartRef:
     kind: OCIRepository
     name: metallb

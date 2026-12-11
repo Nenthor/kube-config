@@ -23,6 +23,8 @@ metadata:
 spec:
   interval: 1h
   releaseName: grafana
+  driftDetection:
+    mode: warn
   chartRef:
     kind: OCIRepository
     name: grafana

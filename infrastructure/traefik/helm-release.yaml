@@ -23,6 +23,8 @@ metadata:
 spec:
   interval: 1h
   releaseName: traefik
+  driftDetection:
+    mode: warn
   chartRef:
     kind: OCIRepository
     name: traefik
