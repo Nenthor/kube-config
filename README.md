@@ -1,10 +1,6 @@
 # Kube Config
 
-This repository holds the entire infrastructure of the kubernetes cluster and is used by Flux (via the Flux Operator) to maintain and deploy it.
-
-## Specific Documentation
-
-- [Setup](docs/setup.md)
+This repository holds the entire infrastructure of the kubernetes cluster and is used by FluxCD to maintain and deploy it.
 
 ## Common Commands
 
@@ -14,23 +10,16 @@ This repository holds the entire infrastructure of the kubernetes cluster and is
 sops --encrypt secret.yaml > secret.sops.yaml
 ```
 
-**Check Flux:**
+**Reconcile Flux:**
 
 ```sh
-flux get all -A
 flux reconcile kustomization flux-system --with-source
 ```
 
-**Pull helm chart**
+**Pull helm chart:**
 
 ```sh
 helm pull oci://registry.com/example --untar
-```
-
-**Restart a service:**
-
-```sh
-kubectl rollout restart deployment <SERVICE> -n <NAMESPACE>
 ```
 
 **Port forward the Flux Web UI to your local machine:**
@@ -39,16 +28,10 @@ kubectl rollout restart deployment <SERVICE> -n <NAMESPACE>
 kubectl port-forward svc/flux-operator -n flux-system 9080:9080
 ```
 
-**Port forward the database to your local machine:**
+**Port forward a database to your local machine:**
 
 ```sh
-kubectl port-forward -n cnpg-database svc/postgres-rw 5432:5432
-```
-
-**Port forward Prometheus to your local machine:**
-
-```sh
-kubectl port-forward -n monitoring svc/prometheus-operated 9090:9090
+kubectl port-forward -n NAMESPACE svc/postgres-rw 25432:5432
 ```
 
 **Port forward Grafana to your local machine:**
@@ -57,20 +40,15 @@ kubectl port-forward -n monitoring svc/prometheus-operated 9090:9090
 kubectl -n monitoring port-forward svc/grafana 3000:80
 ```
 
-**Get latest version of a helm chart:**
+## TODO
 
-```sh
-helm show chart oci://ghcr.io/grafana-community/helm-charts/loki
-```
-
-## Notes / TODO
-
-Remaining migration work from the legacy Argo CD setup:
-
-- **CrowdSec**: add in-cluster CrowdSec (AppSec) and the Traefik `crowdsec-bouncer` plugin + middleware + bouncer key on the HTTPS entrypoints. The gateway side (`gateway/crowdsec-*.yaml`) already exists.
-- **Node metrics** (maybe later): node-exporter for node disk/inode/memory metrics; currently VictoriaMetrics only scrapes kubelet, kube-state-metrics and trivy-operator.
-- **Docs**: update `docs/setup.md` (still references Argo CD and sealed-secrets) and migrate the database, Forgejo runner and Talos setup docs.
-
-## Helpful Links
-
-- schema.yaml: https://github.com/datreeio/CRDs-catalog
+- **CrowdSec**: add in-cluster CrowdSec (AppSec) and the Traefik `crowdsec-bouncer` plugin + middleware + bouncer key on all entrypoints.
+- **Node metrics**: add prometheus node exporter. Primarily for monitoring disk space.
+- **Ipv6**: complete IPv6 setup for the cluster.
+- **Gateway**: move gateway to nixos host.
+- **Unified logs**: add _something_ to unify logs from all services. Should be minimal and fast.
+- **Move services to cluster**:
+  - **Syncthing**
+  - **Immich**
+  - **Ollama**
+  - **Jellyfin**
