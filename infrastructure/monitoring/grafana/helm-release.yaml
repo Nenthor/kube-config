@@ -39,14 +39,14 @@ spec:
     priorityClassName: 'system-cluster-critical'
     automountServiceAccountToken: false
 
-    admin:
-      existingSecret: 'grafana-admin-secret'
+    env:
+      GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: 'true'
 
-    # TODO: add traefik ingress
+    # see ingress-route.yaml
     ingress:
       enabled: false
 
-    # TODO: add network policy
+    # see network-policy.yaml
     networkPolicy:
       enabled: false
 
@@ -87,6 +87,29 @@ spec:
 
     # https://github.com/grafana/grafana/blob/main/conf/defaults.ini
     grafana.ini:
+      server:
+        root_url: https://monitoring.home.nentwich.dev
+      # https://grafana.com/docs/grafana/latest/setup-grafana/configure-security/configure-authentication/auth-proxy/
+      auth.proxy:
+        enabled: true
+        header_name: Remote-User
+        header_property: username
+        auto_sign_up: true
+        headers: 'Email:Remote-Email Name:Remote-Name'
+        enable_login_token: false
+      auth:
+        disable_login_form: true
+        signout_redirect_url: https://auth.nentwich.dev/logout
+      auth.basic:
+        enabled: false
+      # login with kubectl port-forward
+      auth.anonymous:
+        enabled: true
+        org_role: Admin
+      users:
+        allow_sign_up: false
+        auto_assign_org: true
+        auto_assign_org_role: Admin # every authenticated user admin
       database:
         high_availability: false # single instance
         wal: true

@@ -3,7 +3,8 @@ kind: Kustomization
 
 resources:
   - helm-release.yaml
-  - admin-secret.sops.yaml
+  - ingress-route.yaml
+  - network-policy.yaml
 
 configMapGenerator:
   - name: grafana-dashboards-default

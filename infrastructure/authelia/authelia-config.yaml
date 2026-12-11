@@ -59,6 +59,7 @@ access_control:
     - domain:
         - 'flux.home.nentwich.dev'
         - 'syncthing.home.nentwich.dev'
+        - 'monitoring.home.nentwich.dev'
       subject: 'group:admins' # admin only
       policy: two_factor
 

@@ -1,0 +1,18 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: grafana
+  namespace: monitoring
+spec:
+  entryPoints:
+    - ws-home
+  routes:
+    - kind: Rule
+      match: Host(`monitoring.home.nentwich.dev`)
+      middlewares:
+        - name: forward-auth
+          namespace: traefik
+      services:
+        - name: grafana
+          port: service
+  tls: {}
