@@ -17,6 +17,7 @@ spec:
     - name: dart
     - name: forgejo
     - name: homepage
+    - name: infra-bot
     - name: open-webui
     - name: pelican
     - name: portfolio

@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: infra-bot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: infra-bot
+  revisionHistoryLimit: 5
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: infra-bot
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsGroup: 1000
+        runAsUser: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: infra-bot
+          image: git.nentwich.dev/nentwich/infra-bot:1.0.0
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ['ALL']
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: '1'
+          envFrom:
+            - secretRef:
+                name: infra-bot-secrets
+          # Same check as in the Dockerfile
+          startupProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - 'import os, time; exit(0 if time.time() - os.stat("/tmp/bot_heartbeat").st_mtime < 60 else 1)'
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 24
+          livenessProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - 'import os, time; exit(0 if time.time() - os.stat("/tmp/bot_heartbeat").st_mtime < 60 else 1)'
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
