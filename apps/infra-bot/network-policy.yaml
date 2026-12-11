@@ -18,3 +18,9 @@ spec:
             except: ['fc00::/7']
       ports:
         - { port: 443, protocol: TCP }
+    # proxmox api
+    - to:
+        - ipBlock:
+            cidr: 192.168.178.5/32
+      ports:
+        - { port: 8006, protocol: TCP }
