@@ -23,7 +23,7 @@ spec:
   interval: 6h
   releaseName: flux-operator
   driftDetection:
-    mode: warn
+    mode: enabled
   chartRef:
     kind: OCIRepository
     name: flux-operator

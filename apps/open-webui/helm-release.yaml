@@ -20,7 +20,7 @@ spec:
   interval: 1h
   releaseName: open-webui
   driftDetection:
-    mode: warn
+    mode: enabled
   chartRef:
     kind: OCIRepository
     name: open-webui

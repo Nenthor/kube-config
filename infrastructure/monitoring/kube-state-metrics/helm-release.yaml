@@ -22,7 +22,7 @@ spec:
   interval: 1h
   releaseName: kube-state-metrics
   driftDetection:
-    mode: warn
+    mode: enabled
   chartRef:
     kind: OCIRepository
     name: kube-state-metrics

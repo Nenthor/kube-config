@@ -23,7 +23,7 @@ spec:
   interval: 1h
   releaseName: metrics-server
   driftDetection:
-    mode: warn
+    mode: enabled
   chartRef:
     kind: OCIRepository
     name: metrics-server

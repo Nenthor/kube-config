@@ -20,7 +20,7 @@ spec:
   interval: 1h
   releaseName: forgejo
   driftDetection:
-    mode: warn
+    mode: enabled
   chartRef:
     kind: OCIRepository
     name: forgejo

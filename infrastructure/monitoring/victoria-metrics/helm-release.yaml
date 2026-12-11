@@ -22,7 +22,7 @@ spec:
   interval: 1h
   releaseName: victoria-metrics-single
   driftDetection:
-    mode: warn
+    mode: enabled
   chartRef:
     kind: OCIRepository
     name: victoria-metrics-single

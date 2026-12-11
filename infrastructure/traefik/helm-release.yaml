@@ -24,7 +24,7 @@ spec:
   interval: 1h
   releaseName: traefik
   driftDetection:
-    mode: warn
+    mode: enabled
   chartRef:
     kind: OCIRepository
     name: traefik

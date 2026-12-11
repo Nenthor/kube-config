@@ -21,7 +21,7 @@ spec:
   interval: 1h
   releaseName: local-path-provisioner
   driftDetection:
-    mode: warn
+    mode: enabled
   chartRef:
     kind: OCIRepository
     name: local-path-provisioner

@@ -24,7 +24,7 @@ spec:
   interval: 1h
   releaseName: grafana
   driftDetection:
-    mode: warn
+    mode: enabled
   chartRef:
     kind: OCIRepository
     name: grafana
