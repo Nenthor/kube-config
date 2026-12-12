@@ -2,14 +2,17 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: authelia
-  namespace: authelia
+  namespace: auth
 spec:
   selector:
     matchLabels:
       app: authelia
   revisionHistoryLimit: 5
   strategy:
-    type: Recreate
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   template:
     metadata:
       labels:
@@ -41,6 +44,10 @@ spec:
               value: /etc/authelia/secrets/storage-encryption-key
             - name: AUTHELIA_IDENTITY_PROVIDERS_OIDC_HMAC_SECRET_FILE
               value: /etc/authelia/secrets/hmac-secret
+            - name: AUTHELIA_AUTHENTICATION_BACKEND_LDAP_PASSWORD_FILE
+              value: /etc/authelia/secrets/ldap-password
+            - name: AUTHELIA_STORAGE_POSTGRES_PASSWORD_FILE
+              value: /etc/authelia/secrets/postgres-password
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -80,8 +87,6 @@ spec:
             - name: secrets
               mountPath: /etc/authelia/secrets
               readOnly: true
-            - name: data
-              mountPath: /config
             - name: tmp
               mountPath: /tmp
       volumes:
@@ -89,12 +94,17 @@ spec:
           secret:
             secretName: authelia-config
         - name: secrets
-          secret:
-            secretName: authelia-secrets
+          projected:
             defaultMode: 0400
-        - name: data
-          persistentVolumeClaim:
-            claimName: authelia-data
+            sources:
+              - secret:
+                  name: authelia-secrets
+              - secret:
+                  name: authelia-ldap-credentials
+                  items: [{ key: password, path: ldap-password }]
+              - secret:
+                  name: authelia-db-credentials
+                  items: [{ key: password, path: postgres-password }]
         - name: tmp
           emptyDir:
             sizeLimit: 64Mi

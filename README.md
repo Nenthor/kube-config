@@ -10,6 +10,12 @@ This repository holds the entire infrastructure of the kubernetes cluster and is
 sops --encrypt secret.yaml > secret.sops.yaml
 ```
 
+**Edit a SOPS secret:**
+
+```sh
+sops edit secret.sops.yaml
+```
+
 **Reconcile Flux:**
 
 ```sh

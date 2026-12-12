@@ -7,48 +7,50 @@ metadata:
 spec:
   wait: true
   inputs:
-    - name: authelia
-      dependsOn: infra-traefik-config
+    - name: auth
+      dependsOn: [infra-traefik-config, infra-postgres-operator]
     - name: cert-manager
     - name: cert-manager-issuer
       path: cert-manager/issuer
-      dependsOn: infra-cert-manager
+      dependsOn: [infra-cert-manager]
     - name: coredns
     - name: flux-web
-      dependsOn: infra-authelia
+      dependsOn: [infra-auth]
     - name: local-path-provisioner
     - name: mariadb-operator
-      dependsOn: infra-cert-manager
+      dependsOn: [infra-cert-manager]
     - name: metallb
     - name: metallb-config
       path: metallb/config
-      dependsOn: infra-metallb
+      dependsOn: [infra-metallb]
     - name: metrics-server
     - name: monitoring
     - name: postgres-operator
     - name: traefik
-      dependsOn: infra-cert-manager
+      dependsOn: [infra-cert-manager]
     - name: traefik-config
       path: traefik/config
-      dependsOn: infra-traefik
+      dependsOn: [infra-traefik]
     - name: trivy-operator
-  resources:
-    - apiVersion: kustomize.toolkit.fluxcd.io/v1
-      kind: Kustomization
-      metadata:
-        name: infra-<< inputs.name >>
-        namespace: flux-system
-      spec:
-        dependsOn:
-          - name: << get inputs "dependsOn" | default "flux-system" >>
-        interval: 1h
-        path: infrastructure/<< get inputs "path" | default inputs.name >>
-        prune: true
-        wait: true
-        sourceRef:
-          kind: GitRepository
-          name: flux-system
-        decryption:
-          provider: sops
-          secretRef:
-            name: sops-age
+  resourcesTemplate: |
+    apiVersion: kustomize.toolkit.fluxcd.io/v1
+    kind: Kustomization
+    metadata:
+      name: infra-<< inputs.name >>
+      namespace: flux-system
+    spec:
+      dependsOn:
+        <<- range get inputs "dependsOn" | default (list "flux-system") >>
+        - name: << . >>
+        <<- end >>
+      interval: 1h
+      path: infrastructure/<< get inputs "path" | default inputs.name >>
+      prune: true
+      wait: true
+      sourceRef:
+        kind: GitRepository
+        name: flux-system
+      decryption:
+        provider: sops
+        secretRef:
+          name: sops-age

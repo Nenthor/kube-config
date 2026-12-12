@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: lldap
+  namespace: auth
+spec:
+  podSelector:
+    matchLabels:
+      app: lldap
+  ingress:
+    # web ui
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+      ports:
+        - { port: 17170, protocol: TCP }

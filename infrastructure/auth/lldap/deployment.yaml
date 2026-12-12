@@ -1,0 +1,93 @@
+# https://github.com/lldap/lldap/blob/main/docs/install.md#with-docker
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lldap
+  namespace: auth
+spec:
+  selector:
+    matchLabels:
+      app: lldap
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: lldap
+    spec:
+      priorityClassName: system-cluster-critical
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsGroup: 10001
+        runAsUser: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: lldap
+          image: ghcr.io/lldap/lldap:v0.6.4-alpine-rootless
+          env:
+            - name: TZ
+              value: Europe/Berlin
+            - name: LLDAP_LDAP_BASE_DN
+              value: dc=nentwich,dc=dev
+            - name: LLDAP_HTTP_URL
+              value: https://ldap.home.nentwich.dev
+            - name: LLDAP_KEY_FILE
+              value: '' # derived from LLDAP_KEY_SEED
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: lldap-db-credentials
+                  key: password
+            - name: LLDAP_DATABASE_URL
+              value: 'postgresql://lldap:$(DB_PASSWORD)@postgres-rw.auth.svc.cluster.local:5432/lldap'
+          envFrom:
+            - secretRef:
+                name: lldap-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ['ALL']
+          resources:
+            requests:
+              memory: 64Mi
+              cpu: 10m
+            limits:
+              memory: 256Mi
+              cpu: 500m
+          ports:
+            - name: http
+              containerPort: 17170
+            - name: ldap
+              containerPort: 3890
+          startupProbe:
+            httpGet: { port: http }
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            tcpSocket: { port: http }
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet: { port: http }
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          emptyDir:
+            sizeLimit: 16Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

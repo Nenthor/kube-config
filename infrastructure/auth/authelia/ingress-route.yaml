@@ -1,0 +1,15 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: authelia
+  namespace: auth
+spec:
+  entryPoints:
+    - ws-nentwich
+  routes:
+    - kind: Rule
+      match: Host(`auth.nentwich.dev`)
+      services:
+        - name: authelia
+          port: http
+  tls: {}

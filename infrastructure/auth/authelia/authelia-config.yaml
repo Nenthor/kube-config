@@ -13,6 +13,9 @@ server:
 log:
   level: info
 
+ntp:
+  disable_startup_check: true
+
 totp:
   issuer: nentwich.dev
 
@@ -29,12 +32,11 @@ authentication_backend:
     disable: false
   password_reset:
     disable: true # TODO: enable once SMTP is ready
-  file: # TODO: change to LLDAP
-    path: /config/users_database.yaml
-    watch: true
-    search:
-      email: true # login with email
-      case_insensitive: true
+  ldap:
+    implementation: lldap
+    address: 'ldap://lldap.auth.svc.cluster.local:3890'
+    base_dn: 'dc=nentwich,dc=dev'
+    user: 'uid=authelia,ou=people,dc=nentwich,dc=dev'
 
 # https://csrc.nist.gov/pubs/sp/800/63/b/4/final
 # section 3.1.1.2 Password Verifiers
@@ -61,7 +63,7 @@ access_control:
         - 'syncthing.home.nentwich.dev'
         - 'monitoring.home.nentwich.dev'
         - 'traefik.home.nentwich.dev'
-      subject: 'group:admins' # admin only
+      subject: 'group:system-admin' # admin only
       policy: two_factor
 
 session:
@@ -85,14 +87,15 @@ regulation:
   ban_time: 5m
 
 storage:
-  # TODO: switch to postgres if HA is required
-  local:
-    path: /config/db.sqlite3
+  postgres:
+    address: 'tcp://postgres-rw.auth.svc.cluster.local:5432'
+    database: authelia
+    username: authelia
 
 notifier:
   # TODO: switch to SMTP if this gets tedious
   filesystem:
-    filename: /config/notification.txt
+    filename: /tmp/notification.txt
 
 identity_providers:
   oidc:
